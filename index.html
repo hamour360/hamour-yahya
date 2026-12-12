@@ -200,6 +200,52 @@
   #modal .txt { flex:1; font-size:14px; line-height:1.75; }
   #modal .txt h3 { margin:0 0 6px; font-family:"Lalezar"; font-weight:400; font-size:22px; color:var(--gold); }
   #toast { position:absolute; bottom:96px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.88); padding:8px 16px; border-radius:20px; font-size:13px; z-index:40; max-width:90%; text-align:center; }
+
+  /* ===== original Hamour palette (sand / wood / gold) over the new layout ===== */
+  :root { --bg:#f6e3b4; --ink:#3a230c; --wood:#7a4a1e; --wood2:#a86b32; --edge:#d9a35c; --cream:#fff8e6; }
+  .panel { background:var(--bg); color:var(--ink); background-image:none; }
+  .ptitle { background:linear-gradient(var(--wood2),var(--wood)); color:#fff; border-bottom:3px solid var(--edge); }
+  .tabs { border-bottom-color:var(--wood2); background:#ecd29a; }
+  .tabs button { background:var(--cream); color:var(--wood); border-color:var(--edge); }
+  .tabs button.on { background:linear-gradient(var(--wood2),var(--wood)); color:#fff; border-color:var(--wood); }
+  .card, .rowc { background:var(--cream); border-color:var(--edge); color:var(--ink); box-shadow:0 2px 0 #c99a55; }
+  .rowc.me { background:#ffe9a8; border-color:var(--wood2); }
+  .rowc .nm small, .muted { color:#7a6040; }
+  .card.mission { background:linear-gradient(#f1d9a6,#e3c07c); border-color:var(--wood2); }
+  .icobox { background:#ecd29a; border-color:var(--edge); }
+  .score { background:#3a230c; }
+  .sec { color:var(--wood); }
+  .pod.p1 { background:linear-gradient(#d9a35c,#a86b32); border-top-color:#ffd34d; color:#fff; }
+  .pod.p2, .pod.p3 { background:linear-gradient(#c9935a,#8a5524); border-top-color:#f1d9a6; color:#fff; }
+  .shopcard { background:#fffdf3; border-color:var(--edge); }
+  .daybox { background:var(--cream); border-color:var(--edge); color:var(--ink); }
+  .ribbon { background:linear-gradient(var(--wood2),var(--wood)); color:#fff; }
+  .ribbon.blue { background:linear-gradient(#5aa9e8,#1f62b0); }
+  .bluepanel { background:linear-gradient(#2a74c8,#1b5aa6); border-color:#5aa9e8; color:#fff; }
+  .bluepanel .rowc { color:#fff; }
+  .bar { background:#3b2410; border-color:var(--edge); }
+  .btn { background:linear-gradient(#5fc24a,#2f8a24); color:#fff; border-color:#1f5c17; box-shadow:0 3px 0 #1f5c17; text-shadow:0 1px 1px #000; }
+  .btn.cyan { background:linear-gradient(#5aa9e8,#1f62b0); color:#fff; border-color:#10356d; box-shadow:0 3px 0 #10356d; }
+  .btn.wood { background:linear-gradient(#ffcf4a,#d18f12); color:#3a230c; border-color:#8a5b06; box-shadow:0 3px 0 #8a5b06; text-shadow:none; }
+  .btn.red  { background:linear-gradient(#e86a5a,#b0301f); border-color:#6d1b10; box-shadow:0 3px 0 #6d1b10; }
+  .tag { background:#e9d3a0; color:var(--ink); } .tag.rare { background:#7b3fc4; color:#fff; } .tag.ok { background:#2f8a24; color:#fff; }
+  .backbtn { background:linear-gradient(var(--wood2),var(--wood)); border-color:#3a230c; }
+  .chatbox { background:#fffdf5; border-color:var(--edge); color:var(--ink); }
+  .msg { background:#f1e2bd; } .msg.mine { background:#cdeac0; } .msg b { color:var(--wood); } .msg small { color:#8a7550; }
+  .warlog .when { color:var(--wood); }
+  .form { background:rgba(246,227,180,.96); border-color:var(--wood2); color:var(--ink); }
+  .err { color:#b0301f; }
+  #modal .box { background:var(--bg); border-color:var(--wood2); color:var(--ink); }
+  #modal .txt h3 { color:var(--wood); text-shadow:none; }
+  #gearMenu { background:var(--cream); border-color:var(--edge); }
+  #gearMenu button { color:var(--ink); border-bottom-color:#ecd29a; }
+  #nav { background:linear-gradient(#8a5524,#5c3412); border-top-color:var(--edge); }
+  #nav button.on { background:linear-gradient(#a86b32,#7a4a1e); }
+  .pill { background:rgba(58,35,12,.75); border-color:var(--edge); }
+  .barrel { background:linear-gradient(var(--wood2),var(--wood)); border-color:#3a230c; }
+  .profile { background:linear-gradient(90deg, rgba(58,35,12,0), rgba(58,35,12,.75) 30%, rgba(58,35,12,.75)); }
+  .avatar { border-color:var(--edge); }
+  #statusbar { background:rgba(58,35,12,.7); }
 </style>
 </head>
 <body>
@@ -662,13 +708,13 @@ function renderPet() {
   } else {
     const pct = Math.min(100, p.pet_exp / p.pet_need * 100);
     const fishOpts = S.warehouse.map(w => `<option value="${w.fish_id}">${esc(w.name)} (${fmt(w.qty)}) · خبرة ${w.base_price}</option>`).join("");
-    h = `<div style="text-align:center;background:linear-gradient(#3a3f6a,#2a2d4a);border-radius:14px;padding:14px;margin-bottom:10px">
+    h = `<div style="text-align:center;background:linear-gradient(#3a3f6a,#2a2d4a);border-radius:14px;padding:14px;margin-bottom:10px;color:#fff">
         <div class="pet" style="background-image:url(assets/pet_${p.pet_type}.png);margin:0 auto"></div>
         <div class="num" style="font-size:24px">${PET_NAMES[p.pet_type]}</div>
         <div class="row" style="max-width:300px;margin:6px auto"><span class="lvbadge" style="flex:none">lvl ${p.pet_level}</span><div class="bar ex" style="flex:1"><i style="width:${pct}%"></i><span>${fmt(p.pet_exp)}/${fmt(p.pet_need)}</span></div></div>
         <div class="row" style="margin-top:10px"><button class="btn red sm" onclick="openPanel('events','arena')">الحلبات</button><button class="btn cyan sm" onclick="$('feedBox').scrollIntoView({behavior:'smooth'})">تدريب</button></div></div>
-      <div class="card col" style="background:#22243a;border-color:#3a3f6a"><div class="row"><span>⚔️ القوة: <b>${fmt(p.pet_power)}</b></span><span>🐉 المستوى: <b>${p.pet_level}</b></span></div>
-        <span class="muted">التنين يزيد قوة الهجوم والدفاع لسفنك</span></div>
+      <div class="card col" style="background:#22243a;border-color:#3a3f6a;color:#fff"><div class="row"><span>⚔️ القوة: <b>${fmt(p.pet_power)}</b></span><span>🐉 المستوى: <b>${p.pet_level}</b></span></div>
+        <span style="color:#cfd3f5;font-size:12px">التنين يزيد قوة الهجوم والدفاع لسفنك</span></div>
       <div class="card col" id="feedBox"><b>تدريب: أطعم التنين بالسمك</b><div class="row" style="margin-top:6px">
         ${fishOpts ? `<select id="feedFish" style="flex:2">${fishOpts}</select><input class="inp" id="feedQty" type="number" min="1" value="10"><button class="btn" onclick="feed()">أطعم</button>` : `<span class="muted">لا يوجد لديك سمك حالياً</span>`}</div></div>`;
   }
