@@ -4,6 +4,7 @@
 
 ## التشغيل
 - الواجهة: `index.html` مع مجلد `assets` (لا تحتاج أي بناء أو تثبيت).
+- التسجيل بالبريد الإلكتروني وكلمة المرور، واسم الصياد يُختار بعد أول دخول.
 - الخلفية: مشروع Supabase `hamour-shabik`. كل عمليات اللعبة دوال على السيرفر (RPC) محمية بـ RLS.
 - قبل التجربة: في Supabase أوقف خيار **Confirm email** من Authentication ← Sign In / Providers ← Email.
 

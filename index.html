@@ -117,7 +117,7 @@
     <div class="sub">اصطد، بِع، وطوّر سفينتك</div>
     <img class="ship" src="assets/splash_ship_3.png" alt="">
     <div class="form" id="loginForm">
-      <input id="lUser" placeholder="اسم الدخول (أحرف إنجليزية وأرقام)" autocomplete="username">
+      <input id="lUser" type="email" inputmode="email" placeholder="البريد الإلكتروني" autocomplete="email">
       <input id="lPass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password">
       <div class="row">
         <button class="btn" id="btnLogin">دخول</button>
@@ -180,7 +180,6 @@
 // ================= config =================
 const SUPABASE_URL = "https://kdouwczobvkhxanublfk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_cQu2yHzGsS_wy8rqtXlhUA_rTilufzY";
-const EMAIL_DOMAIN = "players.hamour-shabik.app";   // login name -> fake email for Supabase Auth
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
@@ -203,13 +202,14 @@ async function rpc(name, args) {
 
 // ================= auth =================
 function loginEmail() {
-  const u = $("lUser").value.trim().toLowerCase();
-  if (!/^[a-z0-9_]{3,20}$/.test(u)) throw new Error("اسم الدخول: 3 إلى 20 حرفاً إنجليزياً أو أرقاماً أو _");
-  return `${u}@${EMAIL_DOMAIN}`;
+  const e = $("lUser").value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) throw new Error("اكتب بريداً إلكترونياً صحيحاً");
+  return e;
 }
 function authErrorAr(m) {
-  if (/Invalid login/i.test(m)) return "اسم الدخول أو كلمة المرور غير صحيحة";
-  if (/already registered|already exists/i.test(m)) return "اسم الدخول مستخدم، اختر غيره أو سجّل الدخول";
+  if (/Invalid login/i.test(m)) return "البريد أو كلمة المرور غير صحيحة";
+  if (/already registered|already exists/i.test(m)) return "هذا البريد مسجّل، اضغط دخول";
+  if (/Email address .* is invalid|invalid email/i.test(m)) return "البريد غير صالح، استخدم بريداً حقيقياً";
   if (/Password should be/i.test(m)) return "كلمة المرور قصيرة (6 أحرف على الأقل)";
   if (/Email not confirmed/i.test(m)) return "الحساب ينتظر تأكيد البريد: يجب إيقاف خيار Confirm email في Supabase";
   if (/rate limit/i.test(m)) return "محاولات كثيرة، انتظر قليلاً ثم حاول";
