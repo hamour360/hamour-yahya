@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b4f7c">
+<title>هامور شبيك</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root { --wood:#7a4a1e; --wood2:#a86b32; --sand:#f6e3b4; --sea:#0b4f7c; --gold:#ffd54a; --ink:#3a230c; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; background:#06283f; font-family:"Segoe UI",Tahoma,Arial,sans-serif; color:var(--ink); }
+  #app { max-width:480px; margin:0 auto; height:100vh; height:100dvh; background:#0a3d5f; position:relative; overflow:hidden; display:flex; flex-direction:column; }
+  .hidden { display:none !important; }
+  button { font-family:inherit; cursor:pointer; }
+
+  /* ---------- top bar ---------- */
+  #topbar { height:64px; flex:none; background:url(assets/top_bar_6.png) center/100% 100%; display:flex; align-items:center;
+            justify-content:space-between; padding:0 14px; color:#fff; text-shadow:0 1px 2px #000; position:relative; z-index:5; }
+  #topbar .nick { font-weight:bold; font-size:15px; }
+  #topbar .lvl { font-size:12px; }
+  .expbar { width:110px; height:7px; background:#3b2410; border-radius:4px; overflow:hidden; margin-top:3px; border:1px solid #1d1006; }
+  .expbar i { display:block; height:100%; background:linear-gradient(90deg,#7cf06b,#2fae2a); width:0; }
+  .goldbox { display:flex; align-items:center; gap:5px; font-weight:bold; font-size:16px; color:var(--gold); }
+  .goldbox img { width:24px; }
+
+  /* ---------- harbor scene ---------- */
+  #scene { position:relative; flex:1; min-height:300px; background:url(assets/boot_homebg_2.jpg) center bottom/cover; overflow:hidden; }
+  .cloud { position:absolute; top:44px; width:90px; height:31px; background:url(assets/cloud_1.png) center/contain no-repeat; opacity:.9; animation:drift 40s linear infinite; }
+  .cloud.c2 { top:70px; animation-duration:60s; animation-delay:-25s; transform:scale(.7); }
+  @keyframes drift { from { right:-120px } to { right:110% } }
+  .gull { position:absolute; width:48px; height:24px; background:url(assets/seagull_1.png) 0 0 no-repeat; animation:flap .6s steps(4) infinite, fly 18s linear infinite; }
+  .gull.g2 { top:70px; animation-duration:.7s,24s; animation-delay:0s,-9s; }
+  @keyframes flap { to { background-position:-192px 0 } }
+  @keyframes fly { from { left:-60px; top:60px } 50% { top:80px } to { left:110%; top:50px } }
+  .bld { position:absolute; cursor:pointer; filter:drop-shadow(0 3px 3px rgba(0,0,0,.4)); transition:transform .15s; }
+  .bld:active { transform:scale(.94); }
+  .bld span { position:absolute; bottom:-6px; left:50%; transform:translateX(-50%); white-space:nowrap; background:rgba(58,35,12,.85);
+              color:#fff; font-size:12px; padding:2px 8px; border-radius:10px; border:1px solid #d9a35c; }
+  .bld img { width:100%; display:block; }
+  #b-warehouse { left:2%; bottom:14%; width:34%; }
+  #b-shipyard  { right:1%; bottom:10%; width:36%; }
+  #b-arena     { left:39%; bottom:24%; width:21%; }
+  #myship { position:absolute !important; z-index:1; left:4%; top:30%; width:36%; max-width:170px; animation:bob 3s ease-in-out infinite; cursor:pointer; }
+  #myship img { width:100%; filter:drop-shadow(0 6px 4px rgba(0,0,0,.35)); }
+  @keyframes bob { 0%,100% { margin-top:0 } 50% { margin-top:7px } }
+  #shipstatus { position:absolute; top:8px; right:8px; left:8px; text-align:center; background:rgba(0,0,0,.6); color:#fff; font-size:13px;
+                padding:5px 10px; border-radius:14px; z-index:2; }
+  .away #myship { opacity:.25; }
+
+  /* ---------- bottom menu ---------- */
+  #menu { flex:none; display:grid; grid-template-columns:repeat(5,1fr); gap:4px; padding:8px 6px; background:linear-gradient(#8a5524,#5c3412);
+          border-top:3px solid #d9a35c; }
+  #menu button { background:none; border:0; color:#fff; font-size:11px; display:flex; flex-direction:column; align-items:center; gap:2px; padding:4px 0; }
+  #menu img { width:44px; height:44px; }
+  #menu button:active { transform:scale(.92); }
+  #ticker { flex:none; background:#2a1607; color:var(--sand); font-size:12px; padding:6px 10px; min-height:28px; }
+
+  /* ---------- panels ---------- */
+  .panel { position:absolute; top:64px; right:0; bottom:0; left:0; background:var(--sand); z-index:8; display:flex; flex-direction:column; animation:up .2s ease-out; }
+  @keyframes up { from { transform:translateY(30px); opacity:0 } }
+  .panel h2 { margin:0; padding:10px 14px; background:linear-gradient(var(--wood2),var(--wood)); color:#fff; font-size:17px;
+              display:flex; justify-content:space-between; align-items:center; text-shadow:0 1px 2px #000; }
+  .panel h2 button { background:#3a230c; color:#fff; border:1px solid #d9a35c; border-radius:8px; padding:4px 12px; font-size:13px; }
+  .panel .body { overflow-y:auto; padding:10px; flex:1; }
+  .card { background:#fff8e6; border:2px solid #d9a35c; border-radius:10px; padding:10px; margin-bottom:8px; display:flex; gap:10px; align-items:center; }
+  .card.locked { opacity:.55; }
+  .card .info { flex:1; font-size:13px; line-height:1.6; }
+  .card .info b { font-size:15px; }
+  .btn { background:linear-gradient(#5fc24a,#2f8a24); color:#fff; border:1px solid #1f5c17; border-radius:8px; padding:8px 14px; font-weight:bold; font-size:14px; text-shadow:0 1px 1px #000; }
+  .btn.gold { background:linear-gradient(#ffcf4a,#d18f12); border-color:#8a5b06; }
+  .btn.red  { background:linear-gradient(#e86a5a,#b0301f); border-color:#6d1b10; }
+  .btn.gray { background:linear-gradient(#aaa,#777); border-color:#555; }
+  .btn:disabled { filter:grayscale(1); opacity:.6; }
+  .tag { display:inline-block; font-size:11px; padding:1px 7px; border-radius:8px; background:#e9d3a0; margin-left:4px; }
+  .tag.rare { background:#7b3fc4; color:#fff; }
+  .up { color:#1e8a1e; font-weight:bold } .down { color:#c0392b; font-weight:bold }
+  .tabs { display:flex; gap:6px; margin-bottom:10px; }
+  .tabs button { flex:1; padding:7px; border-radius:8px; border:2px solid #d9a35c; background:#fff8e6; font-weight:bold; }
+  .tabs button.on { background:var(--wood2); color:#fff; }
+  table.rank { width:100%; border-collapse:collapse; font-size:13px; }
+  table.rank td { padding:6px 4px; border-bottom:1px solid #e3c88f; }
+  table.rank tr.me { background:#ffe9a8; }
+
+  /* fishing */
+  .progress { height:18px; background:#3b2410; border-radius:9px; overflow:hidden; border:2px solid #d9a35c; margin:10px 0; }
+  .progress i { display:block; height:100%; background:linear-gradient(90deg,#3fb6ff,#0b6fb0); width:0; transition:width 1s linear; }
+  .swim { height:31px; width:31px; background:url(assets/fish1_1.png) 0 0 no-repeat; animation:swim 1.2s steps(12) infinite; display:inline-block; }
+  @keyframes swim { to { background-position:-372px 0 } }
+
+  /* auth */
+  #auth { position:absolute; inset:0; z-index:20; background:url(assets/boot_homebg_2.jpg) center/cover; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding-top:30px; }
+  #auth .title { font-size:40px; font-weight:900; color:var(--gold); text-shadow:0 3px 0 #7a4a1e, 0 5px 8px #000; margin:0; }
+  #auth .sub { color:#fff; text-shadow:0 1px 3px #000; margin:2px 0 6px; }
+  #auth .ship { width:300px; animation:bob 3s ease-in-out infinite; }
+  .form { background:rgba(246,227,180,.95); border:3px solid var(--wood2); border-radius:14px; padding:14px; width:88%; max-width:360px; }
+  .form input { width:100%; padding:11px; margin:5px 0; border-radius:8px; border:2px solid #d9a35c; font-size:15px; font-family:inherit; direction:ltr; text-align:right; }
+  .form .row { display:flex; gap:8px; margin-top:6px; } .form .row .btn { flex:1; }
+  .err { color:#b0301f; font-size:13px; min-height:18px; margin-top:4px; }
+  .hint { font-size:12px; color:#6b4a22; margin-top:4px; }
+
+  /* modal */
+  #modal { position:absolute; inset:0; z-index:30; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; }
+  #modal .box { background:var(--sand); border:3px solid var(--wood2); border-radius:14px; width:88%; max-width:380px; padding:14px; display:flex; gap:10px; animation:up .2s; }
+  #modal .npc { width:90px; align-self:flex-end; }
+  #modal .txt { flex:1; font-size:14px; line-height:1.7; }
+  #modal .txt h3 { margin:0 0 6px; color:var(--wood); }
+  #toast { position:absolute; bottom:90px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.8); color:#fff; padding:8px 16px; border-radius:20px; font-size:13px; z-index:40; white-space:nowrap; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== login ===== -->
+  <div id="auth">
+    <h1 class="title">هامور شبيك</h1>
+    <div class="sub">اصطد، بِع، وطوّر سفينتك</div>
+    <img class="ship" src="assets/splash_ship_3.png" alt="">
+    <div class="form" id="loginForm">
+      <input id="lUser" placeholder="اسم الدخول (أحرف إنجليزية وأرقام)" autocomplete="username">
+      <input id="lPass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password">
+      <div class="row">
+        <button class="btn" id="btnLogin">دخول</button>
+        <button class="btn gold" id="btnSignup">حساب جديد</button>
+      </div>
+      <div class="err" id="authErr"></div>
+    </div>
+    <div class="form hidden" id="nickForm">
+      <b>اختر اسمك في اللعبة</b>
+      <input id="nick" placeholder="اسم الصياد (عربي أو إنجليزي)" style="direction:rtl">
+      <div class="row"><button class="btn" id="btnNick">ابدأ اللعب</button></div>
+      <div class="err" id="nickErr"></div>
+    </div>
+  </div>
+
+  <!-- ===== game ===== -->
+  <div id="topbar">
+    <div>
+      <div class="nick" id="tNick">...</div>
+      <div class="lvl">المستوى <b id="tLvl">1</b></div>
+      <div class="expbar"><i id="tExp"></i></div>
+    </div>
+    <div class="goldbox"><img src="assets/gold_3.png" alt=""><span id="tGold">0</span></div>
+  </div>
+
+  <div id="scene">
+    <div class="cloud"></div><div class="cloud c2"></div>
+    <div class="gull"></div><div class="gull g2"></div>
+    <div id="shipstatus">في الميناء</div>
+    <div id="myship" class="bld" onclick="openPanel('fish')"><img id="shipImg" src="assets/ship_new_1_1.png" alt=""><span>سفينتك</span></div>
+    <div class="bld" id="b-arena" onclick="toast('الحلبة قادمة في المرحلة القادمة ⚔️')"><img src="assets/arena_building_1.png" alt=""><span>الحلبة</span></div>
+    <div class="bld" id="b-warehouse" onclick="openPanel('market')"><img src="assets/warehouse_1_2.png" alt=""><span>المستودع والسوق</span></div>
+    <div class="bld" id="b-shipyard" onclick="openPanel('shipyard')"><img src="assets/shipyard_1_2.png" alt=""><span>حوض السفن</span></div>
+  </div>
+
+  <div id="ticker">مرحباً بك أيها الصياد!</div>
+
+  <div id="menu">
+    <button onclick="openPanel('fish')"><img src="assets/gofishing_3.png" alt="">صيد</button>
+    <button onclick="openPanel('market')"><img src="assets/store_5.png" alt="">السوق</button>
+    <button onclick="openPanel('shipyard')"><img src="assets/crew_3.png" alt="">السفن</button>
+    <button onclick="openPanel('rank')"><img src="assets/ranking_5.png" alt="">الترتيب</button>
+    <button onclick="openPanel('me')"><img src="assets/backpack_5.png" alt="">حسابي</button>
+  </div>
+
+  <!-- panels -->
+  <div class="panel hidden" id="p-fish"><h2>رحلة صيد <button onclick="closePanels()">رجوع</button></h2><div class="body" id="fishBody"></div></div>
+  <div class="panel hidden" id="p-market"><h2>المستودع والسوق <button onclick="closePanels()">رجوع</button></h2><div class="body" id="marketBody"></div></div>
+  <div class="panel hidden" id="p-shipyard"><h2>حوض السفن <button onclick="closePanels()">رجوع</button></h2><div class="body" id="shipBody"></div></div>
+  <div class="panel hidden" id="p-rank"><h2>الترتيب <button onclick="closePanels()">رجوع</button></h2><div class="body" id="rankBody"></div></div>
+  <div class="panel hidden" id="p-me"><h2>حسابي <button onclick="closePanels()">رجوع</button></h2><div class="body" id="meBody"></div></div>
+
+  <div id="modal" class="hidden" onclick="if(event.target.id==='modal')closeModal()">
+    <div class="box"><img class="npc" src="assets/npc_1.png" alt=""><div class="txt" id="modalTxt"></div></div>
+  </div>
+  <div id="toast" class="hidden"></div>
+</div>
+
+<script>
+// ================= config =================
+const SUPABASE_URL = "https://kdouwczobvkhxanublfk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_cQu2yHzGsS_wy8rqtXlhUA_rTilufzY";
+const EMAIL_DOMAIN = "players.hamour-shabik.app";   // login name -> fake email for Supabase Auth
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+let S = null, CAT = null, clockOffset = 0, tick = null, rankBy = "gold";
+
+const fmt = n => Number(n || 0).toLocaleString("en-US");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const nowMs = () => Date.now() + clockOffset;
+
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.add("hidden"), 2600); }
+function modal(html) { $("modalTxt").innerHTML = html + '<div style="margin-top:10px"><button class="btn" onclick="closeModal()">حسناً</button></div>'; $("modal").classList.remove("hidden"); }
+function closeModal() { $("modal").classList.add("hidden"); }
+function errMsg(e) { const m = (e && (e.message || e.error_description)) || String(e); return m; }
+
+async function rpc(name, args) {
+  const { data, error } = await sb.rpc(name, args || {});
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+// ================= auth =================
+function loginEmail() {
+  const u = $("lUser").value.trim().toLowerCase();
+  if (!/^[a-z0-9_]{3,20}$/.test(u)) throw new Error("اسم الدخول: 3 إلى 20 حرفاً إنجليزياً أو أرقاماً أو _");
+  return `${u}@${EMAIL_DOMAIN}`;
+}
+function authErrorAr(m) {
+  if (/Invalid login/i.test(m)) return "اسم الدخول أو كلمة المرور غير صحيحة";
+  if (/already registered|already exists/i.test(m)) return "اسم الدخول مستخدم، اختر غيره أو سجّل الدخول";
+  if (/Password should be/i.test(m)) return "كلمة المرور قصيرة (6 أحرف على الأقل)";
+  if (/Email not confirmed/i.test(m)) return "الحساب ينتظر تأكيد البريد: يجب إيقاف خيار Confirm email في Supabase";
+  if (/rate limit/i.test(m)) return "محاولات كثيرة، انتظر قليلاً ثم حاول";
+  return m;
+}
+$("btnLogin").onclick = async () => {
+  $("authErr").textContent = "";
+  try {
+    const { error } = await sb.auth.signInWithPassword({ email: loginEmail(), password: $("lPass").value });
+    if (error) throw error;
+    await boot();
+  } catch (e) { $("authErr").textContent = authErrorAr(errMsg(e)); }
+};
+$("btnSignup").onclick = async () => {
+  $("authErr").textContent = "";
+  try {
+    const { data, error } = await sb.auth.signUp({ email: loginEmail(), password: $("lPass").value });
+    if (error) throw error;
+    if (!data.session) throw new Error("Email not confirmed");
+    await boot();
+  } catch (e) { $("authErr").textContent = authErrorAr(errMsg(e)); }
+};
+$("btnNick").onclick = async () => {
+  $("nickErr").textContent = "";
+  try { await rpc("create_profile", { p_nickname: $("nick").value }); await boot(); }
+  catch (e) { $("nickErr").textContent = errMsg(e); }
+};
+async function logout() { await sb.auth.signOut(); location.reload(); }
+
+// ================= state =================
+async function refresh() {
+  S = await rpc("get_state");
+  if (S.needs_profile) return false;
+  clockOffset = new Date(S.now).getTime() - Date.now();
+  render();
+  return true;
+}
+async function boot() {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) { $("auth").classList.remove("hidden"); return; }
+  try {
+    if (!CAT) CAT = await rpc("get_catalog");
+    const ok = await refresh();
+    if (!ok) { $("loginForm").classList.add("hidden"); $("nickForm").classList.remove("hidden"); $("auth").classList.remove("hidden"); return; }
+    $("auth").classList.add("hidden");
+    clearInterval(tick); tick = setInterval(onTick, 1000);
+  } catch (e) { $("authErr").textContent = errMsg(e); }
+}
+
+const ship = id => CAT.ships.find(s => s.id === id);
+const spot = id => CAT.spots.find(s => s.id === id);
+
+function render() {
+  const p = S.profile;
+  $("tNick").textContent = p.nickname;
+  $("tLvl").textContent = p.level;
+  $("tGold").textContent = fmt(p.gold);
+  const span = Math.max(1, p.next_level_exp - p.level_exp);
+  $("tExp").style.width = Math.min(100, (p.exp - p.level_exp) / span * 100) + "%";
+  $("shipImg").src = "assets/" + ship(p.ship_id).image;
+  onTick();
+  // refresh open panel
+  const open = document.querySelector(".panel:not(.hidden)");
+  if (open) renderPanel(open.id.slice(2));
+}
+
+function fishingLeft() {
+  const p = S && S.profile; if (!p || !p.fishing_until) return null;
+  return Math.max(0, Math.ceil((new Date(p.fishing_until).getTime() - nowMs()) / 1000));
+}
+const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+function onTick() {
+  if (!S || !S.profile) return;
+  const left = fishingLeft();
+  const st = $("shipstatus");
+  if (left === null) { st.textContent = "⚓ في الميناء – اضغط السفينة للصيد"; $("scene").classList.remove("away"); }
+  else if (left > 0) { st.textContent = `🎣 تصطاد في ${spot(S.profile.fishing_spot).name_ar} – ${mmss(left)}`; $("scene").classList.add("away"); }
+  else { st.textContent = "✅ عادت السفينة! اجمع الصيد"; $("scene").classList.remove("away"); }
+  if (!$("p-fish").classList.contains("hidden")) updateFishTimer();
+}
+
+// ================= panels =================
+function closePanels() { document.querySelectorAll(".panel").forEach(p => p.classList.add("hidden")); }
+function openPanel(name) { closePanels(); $("p-" + name).classList.remove("hidden"); renderPanel(name); }
+function renderPanel(name) { ({ fish: renderFish, market: renderMarket, shipyard: renderShipyard, rank: renderRank, me: renderMe })[name](); }
+
+// ---- fishing ----
+function renderFish() {
+  const p = S.profile, sh = ship(p.ship_id), left = fishingLeft();
+  let h = `<div class="card"><img src="assets/${sh.image}" width="90"><div class="info"><b>${esc(sh.name_ar)}</b><br>
+           سعة الصيد: ${sh.capacity} سمكة · سرعة +${sh.speed_pct}% · حظ +${sh.luck}</div></div>`;
+  if (left !== null) {
+    const total = (new Date(p.fishing_until) - new Date(p.fishing_start)) / 1000;
+    h += `<div class="card" style="flex-direction:column;align-items:stretch">
+            <div style="text-align:center"><span class="swim"></span> <b>تصطاد في ${esc(spot(p.fishing_spot).name_ar)}</b> <span class="swim"></span></div>
+            <div class="progress"><i id="fishProg" data-total="${total}"></i></div>
+            <div style="text-align:center;font-size:20px;font-weight:bold" id="fishLeft"></div>
+            <div class="row" style="display:flex;gap:8px;margin-top:8px">
+              <button class="btn gold" style="flex:2" id="btnCollect" onclick="collect()">اجمع الصيد</button>
+              <button class="btn red" style="flex:1" onclick="cancelFish()">إلغاء</button>
+            </div></div>`;
+  } else {
+    h += `<p style="margin:4px 2px 8px">اختر مكان الصيد:</p>`;
+    for (const s of CAT.spots) {
+      const ok = p.ship_id >= s.min_ship;
+      const secs = Math.max(20, Math.round(s.minutes * 60 * (100 - sh.speed_pct) / 100));
+      const fishes = CAT.fish.filter(f => f.spot === s.id).map(f => `<span class="tag ${f.rare ? "rare" : ""}">${esc(f.name_ar)}</span>`).join("");
+      h += `<div class="card ${ok ? "" : "locked"}"><img src="assets/gofishing_3.png" width="48"><div class="info">
+              <b>${esc(s.name_ar)}</b> · ⏱ ${mmss(secs)} · صيد ×${s.catch_mult}<br>${fishes}
+              ${ok ? "" : `<br>🔒 تحتاج سفينة رقم ${s.min_ship} (${esc(ship(s.min_ship).name_ar)})`}</div>
+              <button class="btn" ${ok ? "" : "disabled"} onclick="startFish(${s.id})">انطلق</button></div>`;
+    }
+  }
+  $("fishBody").innerHTML = h;
+  updateFishTimer();
+}
+function updateFishTimer() {
+  const left = fishingLeft(), bar = $("fishProg"); if (!bar || left === null) return;
+  const total = +bar.dataset.total || 1;
+  bar.style.width = Math.min(100, (1 - left / total) * 100) + "%";
+  $("fishLeft").textContent = left > 0 ? mmss(left) : "عادت السفينة! 🎉";
+  $("btnCollect").disabled = left > 0;
+}
+async function startFish(id) {
+  try { await rpc("start_fishing", { p_spot: id }); await refresh(); toast("انطلقت سفينتك ⛵"); }
+  catch (e) { toast(errMsg(e)); }
+}
+async function cancelFish() {
+  if (!confirm("إلغاء الرحلة؟ لن تحصل على أي صيد.")) return;
+  try { await rpc("cancel_fishing"); await refresh(); } catch (e) { toast(errMsg(e)); }
+}
+async function collect() {
+  try {
+    const r = await rpc("collect_fishing");
+    await refresh();
+    const list = r.fish.map(f => `<span class="tag ${f.rare ? "rare" : ""}">${esc(f.name)} ×${f.qty}</span>`).join(" ");
+    let extra = r.hamours > 0 ? `<br>🐟 صدت <b>${r.hamours}</b> هامور!` : "";
+    if (r.level_after > r.level_before) extra += `<br>⭐ <b>ارتفع مستواك إلى ${r.level_after}!</b>`;
+    modal(`<h3>صيد موفق!</h3>رجعت من ${esc(r.spot)} بـ <b>${r.count}</b> سمكة:<br>${list}<br>
+           قيمتها في السوق: <b>${fmt(r.value)}</b> ذهب · خبرة +${r.exp}${extra}`);
+    $("ticker").textContent = `آخر رحلة: ${r.count} سمكة بقيمة ${fmt(r.value)} ذهب`;
+  } catch (e) { toast(errMsg(e)); }
+}
+
+// ---- market ----
+function renderMarket() {
+  const w = S.warehouse;
+  let total = 0; w.forEach(x => total += x.qty * x.price);
+  let h = `<div class="card"><img src="assets/warehouse_1_2.png" width="90"><div class="info">
+           <b>مستودعك</b><br>قيمة السمك المخزّن: <b>${fmt(total)}</b> ذهب<br><small>الأسعار تتغير كل ساعة</small></div>
+           <button class="btn gold" ${w.length ? "" : "disabled"} onclick="sell(null)">بِع الكل</button></div>`;
+  if (!w.length) h += `<p style="text-align:center">المستودع فارغ. اذهب للصيد! 🎣</p>`;
+  for (const x of w) {
+    const c = CAT.fish.find(f => f.id === x.fish_id);
+    const trend = c && c.price > c.price_prev ? `<span class="up">▲</span>` : c && c.price < c.price_prev ? `<span class="down">▼</span>` : "";
+    h += `<div class="card"><img src="assets/getfish_1.png" width="32"><div class="info">
+            <b>${esc(x.name)}</b> ${x.rare ? '<span class="tag rare">نادر</span>' : ""}<br>
+            الكمية: ${fmt(x.qty)} · السعر: ${fmt(x.price)} ${trend}</div>
+            <button class="btn" onclick="sell(${x.fish_id})">بِع ${fmt(x.qty * x.price)}</button></div>`;
+  }
+  h += `<h3 style="margin:14px 2px 6px">أسعار السوق الآن</h3><table class="rank">`;
+  for (const f of CAT.fish) {
+    const trend = f.price > f.price_prev ? `<span class="up">▲</span>` : f.price < f.price_prev ? `<span class="down">▼</span>` : "–";
+    h += `<tr><td>${esc(f.name_ar)} ${f.rare ? '<span class="tag rare">نادر</span>' : ""}</td><td>${esc(spot(f.spot).name_ar)}</td><td><b>${fmt(f.price)}</b> ${trend}</td></tr>`;
+  }
+  $("marketBody").innerHTML = h + "</table>";
+}
+async function sell(fishId) {
+  try {
+    const r = await rpc("sell_fish", fishId ? { p_fish: fishId } : {});
+    await refresh(); toast(`بعت ${fmt(r.sold)} سمكة بـ ${fmt(r.gold)} ذهب 💰`);
+  } catch (e) { toast(errMsg(e)); }
+}
+
+// ---- shipyard ----
+function renderShipyard() {
+  const p = S.profile; let h = "";
+  for (const s of CAT.ships) {
+    const owned = S.owned_ships.includes(s.id), active = p.ship_id === s.id;
+    const canLvl = p.level >= s.min_level, canGold = p.gold >= s.price;
+    let btn;
+    if (active) btn = `<button class="btn gray" disabled>تستخدمها</button>`;
+    else if (owned) btn = `<button class="btn" onclick="useShip(${s.id})">استخدم</button>`;
+    else btn = `<button class="btn gold" ${canLvl && canGold ? "" : "disabled"} onclick="buyShip(${s.id})">شراء</button>`;
+    h += `<div class="card ${!owned && !canLvl ? "locked" : ""}"><img src="assets/${s.image}" width="96"><div class="info">
+            <b>${s.id}. ${esc(s.name_ar)}</b><br>سعة ${s.capacity} · سرعة +${s.speed_pct}% · حظ +${s.luck}<br>
+            ${owned ? "✅ تملكها" : `💰 ${fmt(s.price)} · مستوى ${s.min_level}`}</div>${btn}</div>`;
+  }
+  $("shipBody").innerHTML = h;
+}
+async function buyShip(id) {
+  const s = ship(id); if (!confirm(`شراء ${s.name_ar} بـ ${fmt(s.price)} ذهب؟`)) return;
+  try { await rpc("buy_ship", { p_ship: id }); await refresh(); modal(`<h3>مبروك!</h3>اشتريت <b>${esc(s.name_ar)}</b> وصارت سفينتك الحالية ⛵`); }
+  catch (e) { toast(errMsg(e)); }
+}
+async function useShip(id) { try { await rpc("set_ship", { p_ship: id }); await refresh(); toast("تم تغيير السفينة"); } catch (e) { toast(errMsg(e)); } }
+
+// ---- ranking ----
+async function renderRank() {
+  $("rankBody").innerHTML = `<div class="tabs">
+     <button class="${rankBy === "gold" ? "on" : ""}" onclick="rankBy='gold';renderRank()">الأغنى</button>
+     <button class="${rankBy === "hamours" ? "on" : ""}" onclick="rankBy='hamours';renderRank()">صيد الهامور</button>
+     <button class="${rankBy === "level" ? "on" : ""}" onclick="rankBy='level';renderRank()">المستوى</button></div><div id="rankList">...</div>`;
+  try {
+    const list = await rpc("leaderboard", { p_by: rankBy });
+    let h = `<table class="rank">`;
+    list.forEach((r, i) => {
+      const val = rankBy === "hamours" ? `${fmt(r.hamours)} 🐟` : rankBy === "level" ? `مستوى ${r.level}` : `${fmt(r.gold)} 💰`;
+      h += `<tr class="${r.nickname === S.profile.nickname ? "me" : ""}"><td><b>${i + 1}</b></td><td><img src="assets/${esc(r.ship_image)}" width="44"></td>
+            <td>${esc(r.nickname)}<br><small>مستوى ${r.level}</small></td><td>${val}</td></tr>`;
+    });
+    $("rankList").innerHTML = h + "</table>";
+  } catch (e) { $("rankList").textContent = errMsg(e); }
+}
+
+// ---- me ----
+function renderMe() {
+  const p = S.profile;
+  $("meBody").innerHTML = `<div class="card"><img src="assets/npc_1.png" width="70"><div class="info">
+      <b>${esc(p.nickname)}</b><br>المستوى ${p.level} · الخبرة ${fmt(p.exp)} / ${fmt(p.next_level_exp)}<br>
+      الذهب ${fmt(p.gold)}<br>إجمالي الصيد ${fmt(p.total_catch)} سمكة · الهوامير ${fmt(p.hamours)}<br>
+      السفن التي تملكها: ${S.owned_ships.length} من ${CAT.ships.length}</div></div>
+      <button class="btn red" style="width:100%" onclick="logout()">تسجيل الخروج</button>
+      <p class="hint">قريباً: الطاقم، الوحوش، الحلبة، القبائل والدردشة.</p>`;
+}
+
+// keep timer honest when returning to the tab
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S && S.profile) refresh().catch(() => {}); });
+boot();
+</script>
+</body>
+</html>
