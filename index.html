@@ -48,15 +48,25 @@
   #statusbar { margin-top:6px; background:rgba(15,8,8,.55); border-radius:8px; padding:4px 10px; font-size:12.5px; text-align:center; min-height:24px; }
 
   /* ================= scene ================= */
-  #scene { position:absolute; inset:0 0 74px 0; background:url(assets/boot_homebg_2.jpg) center bottom/cover; overflow:hidden; }
-  #scene::after { content:""; position:absolute; inset:0; background:linear-gradient(rgba(10,15,40,.35), rgba(10,15,40,0) 35%); pointer-events:none; }
-  .cloud { position:absolute; top:150px; width:90px; height:31px; background:url(assets/cloud_1.png) center/contain no-repeat; opacity:.9; animation:drift 40s linear infinite; }
-  .cloud.c2 { top:175px; animation-duration:60s; animation-delay:-25s; transform:scale(.7); }
-  @keyframes drift { from { right:-120px } to { right:110% } }
-  .gull { position:absolute; width:48px; height:24px; background:url(assets/seagull_1.png) 0 0 no-repeat; animation:flap .6s steps(4) infinite, fly 18s linear infinite; }
-  .gull.g2 { animation-duration:.7s,24s; animation-delay:0s,-9s; }
+  #scene { position:absolute; inset:0 0 74px 0; background:linear-gradient(90deg, rgba(1,40,169,0) 72%, rgba(9,84,237,.85)), linear-gradient(#000e5c, #0128a9); overflow:hidden; }
+  /* original Ocean Age home map: 6x8 tiles of 80px (480x640) rebuilt from indexbg */
+  #map { position:absolute; left:0; right:0; bottom:0; aspect-ratio:3/4; background:url(assets/ocean_map.jpg) 0 0/100% 100% no-repeat; }
+  #map::before { content:""; position:absolute; left:0; right:0; top:-1px; height:5%; background:linear-gradient(#0128a9, rgba(1,40,169,0)); pointer-events:none; }
+  .cloud { position:absolute; top:6%; width:22.7%; aspect-ratio:109/37; background:url(assets/cloud_1.png) center/contain no-repeat; opacity:.95; animation:drift 50s linear infinite; }
+  .cloud.c2 { top:11%; width:16%; animation-duration:75s; animation-delay:-30s; }
+  @keyframes drift { from { left:105% } to { left:-30% } }
+  .gull { position:absolute; width:48px; height:24px; background:url(assets/seagull_1.png) 0 0 no-repeat; animation:flap .6s steps(4) infinite, fly 22s linear infinite; }
+  .gull.g2 { animation-duration:.7s,30s; animation-delay:0s,-12s; }
   @keyframes flap { to { background-position:-192px 0 } }
-  @keyframes fly { from { left:-60px; top:170px } 50% { top:190px } to { left:110%; top:160px } }
+  @keyframes fly { from { left:-12%; top:24% } 50% { top:30% } to { left:108%; top:22% } }
+  .tree { position:absolute; width:12.9%; aspect-ratio:62/80; background:url(assets/tree_1.png) 0 0/600% 100% no-repeat; animation:sway 1s steps(1) infinite; pointer-events:none; }
+  .tree.t2 { animation-name:sway2; animation-delay:-.4s; } .tree.t3 { animation-name:sway3; animation-delay:-.7s; }
+  @keyframes sway { 0% { background-position:0 0 } 50% { background-position:20% 0 } }
+  @keyframes sway2 { 0% { background-position:40% 0 } 50% { background-position:60% 0 } }
+  @keyframes sway3 { 0% { background-position:80% 0 } 50% { background-position:100% 0 } }
+  .net { position:absolute; width:22.7%; aspect-ratio:109/82; background:url(assets/net_0.png) 0 0/1100% 100% no-repeat; animation:netcast 3.3s steps(10) infinite; display:none; pointer-events:none; }
+  @keyframes netcast { to { background-position:100% 0 } }
+  .away .net { display:block; }
   .obj { position:absolute; cursor:pointer; transition:transform .15s; }
   .obj:active { transform:scale(.94); }
   .obj img { width:100%; display:block; filter:drop-shadow(0 4px 4px rgba(0,0,0,.45)); }
@@ -65,16 +75,18 @@
   .obj .hp span { position:relative; }
   .obj .lbl { position:absolute; bottom:-4px; left:50%; transform:translateX(-50%); white-space:nowrap; background:rgba(20,10,10,.75); font-size:11.5px; padding:1px 8px; border-radius:9px; }
   .obj em { position:absolute; top:-6px; right:0; background:var(--red); font-style:normal; font-size:11px; border-radius:9px; padding:0 6px; border:1px solid #fff; }
-  #o-ship { left:6%; top:42%; width:38%; max-width:180px; animation:bob 3s ease-in-out infinite; z-index:2; }
-  #o-monster { right:4%; top:36%; width:24%; animation:bob 4s ease-in-out infinite; }
-  #o-warehouse { left:1%; bottom:12%; width:34%; }
-  #o-shipyard { right:1%; bottom:9%; width:36%; }
-  #o-arena { left:40%; bottom:22%; width:20%; }
-  #o-pet { left:3%; bottom:31%; width:92px; height:120px; transform:scale(.8); transform-origin:bottom left; }
+  #o-ship { left:48.33%; top:49.69%; width:28.12%; animation:bob 3s ease-in-out infinite; z-index:3; transition:left 1.6s ease-in-out, top 1.6s ease-in-out; }
+  #o-monster { left:3.75%; top:23.44%; width:25.00%; animation:bob 4s ease-in-out infinite; z-index:2; }
+  #o-warehouse { left:37.08%; top:78.91%; width:31.25%; z-index:4; }
+  #o-shipyard { left:0.83%; top:65.62%; width:33.33%; z-index:4; }
+  #o-arena { left:75.42%; top:20.00%; width:22.50%; z-index:2; }
+  #o-defend { left:5.83%; top:83.59%; width:17.08%; z-index:4; }
+  #o-pet { left:15.83%; top:40.94%; width:92px; height:120px; transform:scale(.75); transform-origin:top left; z-index:4; }
   .pet { width:92px; height:120px; background-repeat:no-repeat; animation:petani .8s steps(4) infinite; }
   @keyframes petani { to { background-position:-368px 0 } }
   @keyframes bob { 0%,100% { margin-top:0 } 50% { margin-top:7px } }
-  .away #o-ship { opacity:.25; }
+  .away #o-ship { left:25.00%; top:31.25%; }
+  #o-ship .lbl { bottom:-14px; }
   .side { position:absolute; z-index:5; left:8px; display:flex; flex-direction:column; gap:10px; top:24%; }
   .sidebtn { width:52px; height:44px; border-radius:14px; background:#fff; color:#3b2120; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:20px; box-shadow:0 3px 0 #b9a99f; position:relative; }
   .sidebtn.round { width:52px; height:52px; border-radius:50%; background:conic-gradient(#e35858 0 25%,#2f7fd6 0 50%,#ffd34d 0 75%,#3fae35 0); border:3px solid #2a1716; }
@@ -270,13 +282,21 @@
   </div>
 
   <div id="scene">
+   <div id="map">
     <div class="cloud"></div><div class="cloud c2"></div><div class="gull"></div><div class="gull g2"></div>
+    <div class="tree" style="left:87.08%; top:26.56%;"></div>
+    <div class="tree t2" style="left:73.33%; top:78.12%;"></div>
+    <div class="tree t3" style="left:85.42%; top:83.59%;"></div>
+    <div class="tree t2" style="left:0.00%; top:50.31%;"></div>
     <div class="obj" id="o-monster" onclick="openPanel('events','monster')"><div class="hp" id="monsterHp"><i></i><span></span></div><img id="monsterImg" src="assets/world_monster_1.png" alt=""></div>
     <div class="obj" id="o-arena" onclick="openPanel('pet')"><img src="assets/arena_building_1.png" alt=""><span class="lbl">التنين</span></div>
+    <div class="net" style="left:47.92%; top:32.03%;"></div>
     <div class="obj" id="o-ship" onclick="openPanel('fish')"><img id="shipImg" src="assets/ship_new_1_1.png" alt=""><span class="lbl">سفينتك</span></div>
-    <div class="obj" id="o-warehouse" onclick="openPanel('warehouse')"><img src="assets/warehouse_1_2.png" alt=""><span class="lbl" id="whLbl">مخزن السمك</span><em id="whBadge" class="hidden"></em></div>
     <div class="obj" id="o-shipyard" onclick="openPanel('shop','ships')"><img src="assets/shipyard_1_2.png" alt=""><span class="lbl" id="syLbl">مبنى السفن</span><em id="syBadge" class="hidden"></em></div>
+    <div class="obj" id="o-defend" onclick="openPanel('war')"><img src="assets/defend_1.png" alt=""><span class="lbl">الدفاع</span></div>
+    <div class="obj" id="o-warehouse" onclick="openPanel('warehouse')"><img src="assets/warehouse_1_2.png" alt=""><span class="lbl" id="whLbl">مخزن السمك</span><em id="whBadge" class="hidden"></em></div>
     <div class="obj hidden" id="o-pet" onclick="openPanel('pet')"><div class="pet" id="scenePet"></div></div>
+   </div>
   </div>
 
   <div id="hud">
