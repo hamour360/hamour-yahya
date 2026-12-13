@@ -3,261 +3,247 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#2a1716">
+<meta name="theme-color" content="#0a2a5a">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>هامور شابك الجديد</title>
 <link rel="icon" href="assets/game_logo.png">
 <link rel="apple-touch-icon" href="assets/game_logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=Lalezar&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&family=Lalezar&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  :root {
-    --bg:#3b2120; --bg2:#4a2a28; --line:#6e4440;
-    --red:#e35858; --red2:#b83a3a; --blue:#2f7fd6; --cyan:#46d6f2;
-    --green:#7fe36d; --gold:#ffd34d; --cream:#fff6dc; --ink:#2a1716;
-  }
-  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { margin:0; height:100%; background:#140a09; font-family:"Cairo",Tahoma,sans-serif; color:#fff; }
-  #app { max-width:480px; margin:0 auto; height:100vh; height:100dvh; position:relative; overflow:hidden; background:var(--bg); }
-  .hidden { display:none !important; }
-  button { font-family:inherit; cursor:pointer; border:0; }
-  input, select { font-family:inherit; }
-  .num { font-family:"Lalezar","Cairo",sans-serif; letter-spacing:.5px; }
-  .gold-txt { color:var(--gold); text-shadow:0 2px 0 #6b3d00, 0 0 2px #000; }
+/* ═══════ Design System ═══════ */
+:root {
+  --ocean1:#0a2a5a; --ocean2:#0d3b7a; --ocean3:#1256a0;
+  --sand1:#e8c77b; --sand2:#d4a94e; --sand3:#b8862d;
+  --wood1:#7a4a1e; --wood2:#5c3412; --wood3:#3a200a;
+  --red:#e35858; --green:#5fc24a; --cyan:#46d6f2; --gold:#ffd34d;
+  --cream:#fff8e6; --ink:#2a1716;
+  --radius:14px; --shadow:0 4px 12px rgba(0,0,0,.35);
+  --glass:rgba(10,42,90,.75);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#050e1f;font-family:"Cairo",Tahoma,sans-serif;color:#fff;overflow:hidden}
+#app{max-width:480px;margin:0 auto;height:100vh;height:100dvh;position:relative;overflow:hidden;background:var(--ocean1)}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer;border:0}
+input,select{font-family:inherit}
+.num{font-family:"Lalezar","Cairo",sans-serif;letter-spacing:.5px}
+.gold-txt{color:var(--gold);text-shadow:0 2px 0 #6b3d00,0 0 4px rgba(255,180,0,.3)}
 
-  /* ================= HUD ================= */
-  #hud { position:absolute; top:0; left:0; right:0; z-index:6; padding:8px 8px 0; pointer-events:none; }
-  #hud > * { pointer-events:auto; }
-  .pills { display:flex; gap:6px; align-items:center; justify-content:space-between; }
-  .pill { display:flex; align-items:center; gap:4px; background:rgba(15,8,8,.62); border-radius:18px; padding:2px 10px 2px 4px; min-width:0; border:1px solid rgba(255,255,255,.08); }
-  .pill img { width:24px; height:24px; object-fit:contain; }
-  .pill b { font-family:"Lalezar"; font-weight:400; font-size:17px; direction:ltr; }
-  .pill .plus { width:20px; height:20px; border-radius:50%; background:#6b4a47; color:#fff; font-size:15px; line-height:20px; text-align:center; margin-left:2px; cursor:pointer; }
-  .barrel { width:40px; height:40px; border-radius:10px; background:radial-gradient(#9a6b3b,#5b3615); border:2px solid #2b1608; color:#fff; font-size:20px; box-shadow:0 2px 0 #1a0c05; }
-  .profile { margin-top:6px; display:flex; align-items:center; gap:8px; background:linear-gradient(90deg, rgba(15,8,8,.0), rgba(15,8,8,.6) 30%, rgba(15,8,8,.6)); border-radius:10px; padding:3px 6px; }
-  .avatar { width:52px; height:52px; border-radius:10px; border:3px solid #b8463f; background:#2a1716 center/cover; box-shadow:0 0 0 2px #2a0f0d; flex:none; cursor:pointer; display:inline-block; }
-  .profile .name { font-weight:800; font-size:16px; text-shadow:0 1px 2px #000; }
-  .lvbadge { display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:30px; padding:0 6px; border-radius:8px 8px 14px 14px;
-             background:linear-gradient(#cfd9ff,#7f8fd9); color:#1d2a6b; font-family:"Lalezar"; font-size:16px; border:2px solid #fff; box-shadow:0 2px 0 #26306e; }
-  .xpline { height:6px; width:120px; background:#2a1716; border-radius:4px; overflow:hidden; margin-top:2px; }
-  .xpline i { display:block; height:100%; background:linear-gradient(90deg,#7fe36d,#3fae35); width:0; }
-  .chips { margin-right:auto; display:flex; gap:4px; }
-  .chip { width:34px; height:34px; border-radius:8px; background:#3d4f6a; border:2px solid #1d2636; display:flex; align-items:center; justify-content:center; cursor:pointer; }
-  .chip.on { background:#3fae35; }
-  .chip img { width:28px; height:28px; object-fit:contain; }
-  #statusbar { margin-top:6px; background:rgba(15,8,8,.55); border-radius:8px; padding:4px 10px; font-size:12.5px; text-align:center; min-height:24px; }
+/* ═══════ SCENE (Home Map) ═══════ */
+#scene{position:absolute;inset:0 0 68px 0;overflow:hidden;
+  background:linear-gradient(180deg,#001030 0%,#0a2a5a 20%,#1256a0 50%,#2080c0 80%,#60b8e8 100%)}
+#map{position:absolute;left:0;right:0;bottom:0;aspect-ratio:3/4;background:url(assets/ocean_map.jpg) 0 0/100% 100% no-repeat}
+#map::before{content:"";position:absolute;left:0;right:0;top:-1px;height:8%;background:linear-gradient(#0a2a5a,transparent);pointer-events:none}
+.cloud{position:absolute;top:4%;width:22%;aspect-ratio:3/1;background:url(assets/cloud_1.png) center/contain no-repeat;opacity:.85;animation:drift 55s linear infinite}
+.cloud.c2{top:9%;width:16%;animation-duration:80s;animation-delay:-35s}
+@keyframes drift{from{left:105%}to{left:-30%}}
+.gull{position:absolute;width:48px;height:24px;background:url(assets/seagull_1.png) 0 0 no-repeat;animation:flap .6s steps(4) infinite,fly 24s linear infinite}
+.gull.g2{animation-duration:.7s,32s;animation-delay:0s,-14s}
+@keyframes flap{to{background-position:-192px 0}}
+@keyframes fly{from{left:-12%;top:20%}50%{top:28%}to{left:108%;top:18%}}
+.tree{position:absolute;width:13%;aspect-ratio:62/80;background:url(assets/tree_1.png) 0 0/600% 100% no-repeat;animation:sway 1.2s steps(1) infinite;pointer-events:none}
+.tree.t2{animation-name:sway2;animation-delay:-.4s}.tree.t3{animation-name:sway3;animation-delay:-.7s}
+@keyframes sway{0%{background-position:0 0}50%{background-position:20% 0}}
+@keyframes sway2{0%{background-position:40% 0}50%{background-position:60% 0}}
+@keyframes sway3{0%{background-position:80% 0}50%{background-position:100% 0}}
+.net{position:absolute;width:23%;aspect-ratio:109/82;background:url(assets/net_0.png) 0 0/1100% 100% no-repeat;animation:netcast 3.3s steps(10) infinite;display:none;pointer-events:none}
+@keyframes netcast{to{background-position:100% 0}}
+.away .net{display:block}
+.obj{position:absolute;cursor:pointer;transition:transform .15s}
+.obj:active{transform:scale(.92)}
+.obj img{width:100%;display:block;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+.obj .hp{position:absolute;top:-16px;left:10%;right:10%;height:14px;background:#1a0810;border:2px solid #0a0405;border-radius:4px;overflow:hidden;font-size:9px;line-height:11px;text-align:center;direction:ltr}
+.obj .hp i{position:absolute;top:0;bottom:0;left:0;background:linear-gradient(#ff6a6a,#d83a3a)}
+.obj .hp span{position:relative}
+.obj .lbl{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--glass);backdrop-filter:blur(6px);font-size:12px;padding:2px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.15);font-weight:800}
+.obj em{position:absolute;top:-8px;right:-4px;background:var(--red);font-style:normal;font-size:11px;border-radius:9px;padding:0 7px;border:2px solid #fff;font-weight:800;animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+#o-ship{left:58%;top:55%;width:27%;transform:translate(-50%,-50%);animation:bob 3s ease-in-out infinite;z-index:3}
+#o-ship:active{transform:translate(-50%,-50%) scale(.92)}
+#o-warehouse{left:46%;top:75%;width:35%;z-index:4}
+#o-shipyard{left:-6%;top:57%;width:37%;z-index:4}
+#o-arena{left:69%;top:26%;width:25%;z-index:2}
+#o-defend{left:85%;top:22%;width:18%;z-index:2}
+#o-lucky{left:4%;top:83%;width:22%;z-index:4}
+#o-pet{left:33%;top:56%;width:92px;height:120px;transform:scale(.75);transform-origin:bottom center;z-index:4}
+.pet{width:92px;height:120px;background-repeat:no-repeat;animation:petani .8s steps(4) infinite}
+@keyframes petani{to{background-position:-368px 0}}
+@keyframes bob{0%,100%{margin-top:0}50%{margin-top:7px}}
+#o-ship .lbl{bottom:-16px}
 
-  /* ================= scene ================= */
-  #scene { position:absolute; inset:0 0 74px 0; background:linear-gradient(90deg, rgba(1,40,169,0) 72%, rgba(9,84,237,.85)), linear-gradient(#000e5c, #0128a9); overflow:hidden; }
-  /* original Ocean Age home map: 6x8 tiles of 80px (480x640) rebuilt from indexbg */
-  #map { position:absolute; left:0; right:0; bottom:0; aspect-ratio:3/4; background:url(assets/ocean_map.jpg) 0 0/100% 100% no-repeat; }
-  #map::before { content:""; position:absolute; left:0; right:0; top:-1px; height:5%; background:linear-gradient(#0128a9, rgba(1,40,169,0)); pointer-events:none; }
-  .cloud { position:absolute; top:6%; width:22.7%; aspect-ratio:109/37; background:url(assets/cloud_1.png) center/contain no-repeat; opacity:.95; animation:drift 50s linear infinite; }
-  .cloud.c2 { top:11%; width:16%; animation-duration:75s; animation-delay:-30s; }
-  @keyframes drift { from { left:105% } to { left:-30% } }
-  .gull { position:absolute; width:48px; height:24px; background:url(assets/seagull_1.png) 0 0 no-repeat; animation:flap .6s steps(4) infinite, fly 22s linear infinite; }
-  .gull.g2 { animation-duration:.7s,30s; animation-delay:0s,-12s; }
-  @keyframes flap { to { background-position:-192px 0 } }
-  @keyframes fly { from { left:-12%; top:24% } 50% { top:30% } to { left:108%; top:22% } }
-  .tree { position:absolute; width:12.9%; aspect-ratio:62/80; background:url(assets/tree_1.png) 0 0/600% 100% no-repeat; animation:sway 1s steps(1) infinite; pointer-events:none; }
-  .tree.t2 { animation-name:sway2; animation-delay:-.4s; } .tree.t3 { animation-name:sway3; animation-delay:-.7s; }
-  @keyframes sway { 0% { background-position:0 0 } 50% { background-position:20% 0 } }
-  @keyframes sway2 { 0% { background-position:40% 0 } 50% { background-position:60% 0 } }
-  @keyframes sway3 { 0% { background-position:80% 0 } 50% { background-position:100% 0 } }
-  .net { position:absolute; width:22.7%; aspect-ratio:109/82; background:url(assets/net_0.png) 0 0/1100% 100% no-repeat; animation:netcast 3.3s steps(10) infinite; display:none; pointer-events:none; }
-  @keyframes netcast { to { background-position:100% 0 } }
-  .away .net { display:block; }
-  .obj { position:absolute; cursor:pointer; transition:transform .15s; }
-  .obj:active { transform:scale(.94); }
-  .obj img { width:100%; display:block; filter:drop-shadow(0 4px 4px rgba(0,0,0,.45)); }
-  .obj .hp { position:absolute; top:-16px; left:10%; right:10%; height:13px; background:#3a1210; border:1px solid #000; border-radius:3px; overflow:hidden; font-size:9px; line-height:12px; text-align:center; direction:ltr; }
-  .obj .hp i { position:absolute; top:0; bottom:0; left:0; background:#e35858; }
-  .obj .hp span { position:relative; }
-  .obj .lbl { position:absolute; bottom:-4px; left:50%; transform:translateX(-50%); white-space:nowrap; background:rgba(20,10,10,.75); font-size:11.5px; padding:1px 8px; border-radius:9px; }
-  .obj em { position:absolute; top:-6px; right:0; background:var(--red); font-style:normal; font-size:11px; border-radius:9px; padding:0 6px; border:1px solid #fff; }
-  #o-ship { left:58.33%; top:55.47%; width:27%; transform:translate(-50%,-50%); animation:bob 3s ease-in-out infinite; z-index:3; }
-  #o-ship:active { transform:translate(-50%,-50%) scale(.94); }
-  #o-warehouse { left:46.46%; top:74.84%; width:35.00%; z-index:4; }
-  #o-shipyard { left:-6.15%; top:57.03%; width:36.88%; z-index:4; }
-  #o-arena { left:68.75%; top:25.78%; width:25.00%; z-index:2; }
-  #o-defend { left:84.79%; top:21.56%; width:17.92%; z-index:2; }
-  #o-lucky { left:3.65%; top:82.89%; width:21.88%; z-index:4; }
-  #o-pet { left:33.12%; top:56.25%; width:92px; height:120px; transform:scale(.75); transform-origin:bottom center; z-index:4; }
-  .pet { width:92px; height:120px; background-repeat:no-repeat; animation:petani .8s steps(4) infinite; }
-  @keyframes petani { to { background-position:-368px 0 } }
-  @keyframes bob { 0%,100% { margin-top:0 } 50% { margin-top:7px } }
-  #o-ship .lbl { bottom:-14px; }
-  .side { position:absolute; z-index:5; left:8px; display:flex; flex-direction:column; gap:10px; top:24%; }
-  .sidebtn { width:52px; height:44px; border-radius:14px; background:#fff; color:#3b2120; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:20px; box-shadow:0 3px 0 #b9a99f; position:relative; }
-  .sidebtn.round { width:52px; height:52px; border-radius:50%; background:conic-gradient(#e35858 0 25%,#2f7fd6 0 50%,#ffd34d 0 75%,#3fae35 0); border:3px solid #2a1716; }
-  .sidebtn em { position:absolute; top:-5px; right:-5px; background:var(--red); color:#fff; font-style:normal; font-size:11px; border-radius:9px; padding:0 6px; }
-  #gearMenu { position:absolute; top:52px; left:10px; z-index:9; background:#3a2120; border:2px solid #5d3a37; border-radius:14px; padding:6px; width:230px; box-shadow:0 8px 20px rgba(0,0,0,.5); }
-  #gearMenu button { display:flex; align-items:center; gap:10px; width:100%; background:none; color:#fff; padding:10px; font-size:15px; font-weight:800; border-bottom:1px solid #553230; }
-  #gearMenu button:last-child { border-bottom:0; }
-  #gearMenu img { width:32px; height:32px; object-fit:contain; }
+/* waves overlay */
+#scene::after{content:"";position:absolute;bottom:0;left:0;right:0;height:68px;
+  background:linear-gradient(transparent,rgba(10,42,90,.5));pointer-events:none;z-index:5}
 
-  /* ================= bottom nav ================= */
-  #nav { position:absolute; left:0; right:0; bottom:0; height:74px; z-index:7; display:grid; grid-template-columns:repeat(5,1fr);
-         background:linear-gradient(#5a3329,#3a2019); border-top:3px solid #c9944d; box-shadow:0 -4px 10px rgba(0,0,0,.4); }
-  #nav button { background:none; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:800; font-size:12.5px; position:relative; text-shadow:0 1px 2px #000; border-left:1px solid rgba(0,0,0,.25); }
-  #nav button img { width:40px; height:40px; object-fit:contain; filter:drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
-  #nav button.on { background:linear-gradient(#7a4535,#4a281f); }
-  #nav button.on::before { content:""; position:absolute; top:-3px; left:15%; right:15%; height:3px; background:#ffcf6a; }
-  #nav em { position:absolute; top:4px; right:14px; background:var(--red); font-style:normal; font-size:11px; border-radius:9px; padding:0 6px; border:1px solid #fff; }
+/* ═══════ HUD ═══════ */
+#hud{position:absolute;top:0;left:0;right:0;z-index:6;padding:8px 8px 0;pointer-events:none}
+#hud>*{pointer-events:auto}
+.pills{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.pill{display:flex;align-items:center;gap:4px;background:var(--glass);backdrop-filter:blur(8px);border-radius:20px;padding:3px 12px 3px 5px;border:1px solid rgba(255,255,255,.12)}
+.pill img{width:26px;height:26px;object-fit:contain}
+.pill b{font-family:"Lalezar";font-weight:400;font-size:17px;direction:ltr}
+.pill .plus{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:15px;line-height:22px;text-align:center;margin-left:3px;cursor:pointer;transition:background .2s}
+.pill .plus:hover{background:rgba(255,255,255,.3)}
+.barrel{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--sand1),var(--sand3));color:var(--wood2);font-size:22px;font-weight:900;box-shadow:0 3px 0 var(--wood3),var(--shadow);display:flex;align-items:center;justify-content:center}
+.profile{margin-top:6px;display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,transparent,var(--glass) 25%,var(--glass));backdrop-filter:blur(6px);border-radius:12px;padding:4px 8px}
+.avatar{width:54px;height:54px;border-radius:12px;border:3px solid var(--sand1);background:var(--ocean1) center/cover;box-shadow:0 0 0 2px var(--ocean1);flex:none;cursor:pointer}
+.profile .name{font-weight:900;font-size:16px;text-shadow:0 2px 4px rgba(0,0,0,.5)}
+.lvbadge{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:32px;padding:0 7px;border-radius:8px 8px 14px 14px;
+  background:linear-gradient(#ffd34d,#f0a020);color:#5a3200;font-family:"Lalezar";font-size:17px;border:2px solid #fff;box-shadow:0 2px 0 #8a5a00}
+.xpline{height:7px;width:120px;background:rgba(0,0,0,.4);border-radius:5px;overflow:hidden;margin-top:3px;border:1px solid rgba(255,255,255,.1)}
+.xpline i{display:block;height:100%;background:linear-gradient(90deg,#7fe36d,#3fae35);border-radius:4px}
+.chips{margin-right:auto;display:flex;gap:5px}
+.chip{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s}
+.chip.on{background:rgba(95,194,74,.3);border-color:var(--green)}
+.chip img{width:30px;height:30px;object-fit:contain}
+#statusbar{margin-top:6px;background:var(--glass);backdrop-filter:blur(6px);border-radius:10px;padding:5px 12px;font-size:13px;text-align:center;min-height:26px;border:1px solid rgba(255,255,255,.08)}
 
-  /* ================= panels ================= */
-  .panel { position:absolute; top:0; left:0; right:0; bottom:74px; z-index:8; background:var(--bg); display:flex; flex-direction:column; animation:pin .18s ease-out;
-           background-image:radial-gradient(circle at 20% 10%, rgba(255,255,255,.03) 0 40px, transparent 41px), radial-gradient(circle at 80% 60%, rgba(255,255,255,.03) 0 50px, transparent 51px); }
-  @keyframes pin { from { opacity:0; transform:translateY(16px) } }
-  .ptitle { flex:none; text-align:center; font-family:"Lalezar"; font-size:24px; padding:12px 50px 6px; text-shadow:0 2px 0 #000; position:relative; border-bottom:2px solid #5a2f2c; background:linear-gradient(#4a2826,#3b2120); }
-  .xbtn { position:absolute; top:10px; left:10px; width:36px; height:36px; border-radius:50%; background:radial-gradient(#ff8c8c,#e34b4b); border:3px solid #fff; color:#fff; font-size:16px; font-weight:900; box-shadow:0 2px 0 #7a1f1f; }
-  .tabs { flex:none; display:flex; gap:4px; padding:8px 8px 0; border-bottom:3px solid var(--red); }
-  .tabs button { flex:1; padding:7px 4px 6px; border-radius:12px 12px 0 0; background:#4a2826; color:#ffd9c9; font-weight:800; font-size:13.5px; border:2px solid #6a3c39; border-bottom:0; }
-  .tabs button.on { background:linear-gradient(#ff8a8a,#e35858); color:#fff; border-color:#ffb3b3; }
-  .pbody { flex:1; overflow-y:auto; padding:10px 10px 74px; }
-  .backbtn { position:absolute; left:10px; bottom:12px; width:62px; height:52px; border-radius:12px; background:linear-gradient(#7a4a44,#5a3431); border:2px solid #2a1716; color:#fff; font-size:26px; box-shadow:0 3px 0 #1a0c0b; z-index:2; }
+.side{position:absolute;z-index:5;left:8px;display:flex;flex-direction:column;gap:10px;top:24%}
+.sidebtn{width:52px;height:46px;border-radius:14px;background:rgba(255,255,255,.12);backdrop-filter:blur(6px);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;border:1px solid rgba(255,255,255,.15);box-shadow:var(--shadow);position:relative;transition:background .2s}
+.sidebtn:hover{background:rgba(255,255,255,.2)}
+.sidebtn.round{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--red),#b83a3a);border:3px solid rgba(255,255,255,.3)}
+.sidebtn em{position:absolute;top:-6px;right:-6px;background:var(--gold);color:var(--wood2);font-style:normal;font-size:11px;border-radius:9px;padding:0 7px;font-weight:900;border:2px solid #fff}
 
-  .rowc { display:flex; align-items:center; gap:10px; background:linear-gradient(#6a3e3a,#57322f); border:2px solid #7c4b46; border-radius:12px; padding:6px 10px; margin-bottom:8px; box-shadow:0 2px 0 #2a1716; }
-  .rowc.me { background:linear-gradient(#ff7a7a,#e35858); border-color:#ffb3b3; }
-  .rowc .rk { font-family:"Lalezar"; font-size:22px; width:34px; text-align:center; }
-  .rowc .av { width:46px; height:46px; border-radius:8px; border:2px solid #2a1716; background:#2a1716 center/cover no-repeat; flex:none; }
-  .rowc .nm { flex:1; font-weight:800; font-size:15px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .rowc .nm small { display:block; font-weight:600; font-size:11.5px; color:#ffd9c9; }
-  .score { display:flex; align-items:center; gap:4px; background:rgba(0,0,0,.25); border-radius:10px; padding:2px 10px; font-family:"Lalezar"; font-size:19px; color:var(--gold); direction:ltr; }
-  .score img { width:22px; height:22px; object-fit:contain; }
-  .podium { display:grid; grid-template-columns:1fr 1.15fr 1fr; gap:8px; align-items:end; margin:22px 0 14px; }
-  .pod { text-align:center; padding:26px 4px 18px; position:relative; clip-path:polygon(0 0,100% 0,100% 90%,50% 100%,0 90%); }
-  .pod.p1 { background:linear-gradient(#e85b5b,#b93434); border-top:6px solid #ffd34d; padding-top:30px; min-height:196px; }
-  .pod.p2, .pod.p3 { background:linear-gradient(#3a8be0,#1e5fae); border-top:6px solid #9ec8f5; min-height:166px; }
-  .podwrap { position:relative; }
-  .medal { position:absolute; top:-18px; left:50%; transform:translateX(-50%); width:38px; height:38px; border-radius:50%; font-family:"Lalezar"; font-size:20px; line-height:33px; text-align:center; border:3px solid #fff; color:#5a3a00; z-index:2; }
-  .m1 { background:radial-gradient(#fff1a8,#f2b51b); } .m2 { background:radial-gradient(#ffffff,#a9b6c9); color:#2a3a5a; } .m3 { background:radial-gradient(#ffd1a8,#c9733a); color:#4a2000; }
-  .pod .av { width:64px; height:64px; margin:0 auto 4px; border-radius:8px; border:3px solid #ffd34d; background:#2a1716 center/cover no-repeat; }
-  .pod .pn { font-weight:800; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .pod .score { justify-content:center; margin:4px auto 0; width:fit-content; font-size:16px; }
+#gearMenu{position:absolute;top:52px;left:10px;z-index:9;background:rgba(10,42,90,.92);backdrop-filter:blur(12px);border:2px solid rgba(255,255,255,.15);border-radius:16px;padding:6px;width:240px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+#gearMenu button{display:flex;align-items:center;gap:10px;width:100%;background:none;color:#fff;padding:11px;font-size:15px;font-weight:800;border-bottom:1px solid rgba(255,255,255,.08);border-radius:8px;transition:background .2s}
+#gearMenu button:hover{background:rgba(255,255,255,.08)}
+#gearMenu button:last-child{border-bottom:0}
+#gearMenu img{width:34px;height:34px;object-fit:contain}
 
-  .card { background:linear-gradient(#6a3e3a,#57322f); border:2px solid #7c4b46; border-radius:12px; padding:10px; margin-bottom:8px; display:flex; gap:10px; align-items:center; box-shadow:0 2px 0 #2a1716; }
-  .card.col { flex-direction:column; align-items:stretch; }
-  .card.locked { opacity:.55; }
-  .card .info { flex:1; font-size:13px; line-height:1.6; min-width:0; }
-  .card .info b { font-size:15px; }
-  .icobox { width:60px; height:60px; border-radius:10px; background:#3b2120; border:2px solid #2a1716; display:flex; align-items:center; justify-content:center; flex:none; }
-  .icobox img { max-width:52px; max-height:52px; }
-  .mission { background:linear-gradient(#a8784a,#8a5d34); border-color:#c4945f; }
-  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-  .shopcard { background:var(--cream); color:var(--ink); border-radius:12px; border:3px solid #d9b98a; text-align:center; padding:8px 4px 6px; position:relative; min-height:128px; }
-  .shopcard img.pic { height:58px; max-width:100%; object-fit:contain; }
-  .price { display:flex; align-items:center; justify-content:center; gap:3px; font-family:"Lalezar"; font-size:16px; direction:ltr; }
-  .price img { width:18px; height:18px; object-fit:contain; }
-  .shopcard .nm { font-size:11.5px; font-weight:800; }
-  .shopcard .req { font-size:10.5px; color:#9a3a2a; min-height:14px; }
-  .shopcard .i { position:absolute; top:4px; right:4px; width:20px; height:20px; border-radius:50%; background:#7fe36d; color:#1d5a14; font-weight:900; font-size:12px; line-height:20px; cursor:pointer; }
-  .shopcard.owned { border-color:#7fe36d; }
-  .shopbtn { display:block; width:100%; margin-top:6px; background:linear-gradient(#b07a45,#8a5a2b); color:#fff; border-radius:10px; padding:6px; font-weight:800; font-size:13px; border:2px solid #5a3a1b; }
-  .shopbtn:disabled { filter:grayscale(.8); opacity:.6; }
-  .daygrid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-  .day { text-align:center; } .day small { display:block; font-weight:800; font-size:13px; margin-bottom:3px; }
-  .daybox { height:84px; border-radius:6px; background:#4a2826; border:3px solid #6a3c39; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; font-family:"Lalezar"; font-size:15px; direction:ltr; }
-  .daybox img { width:36px; height:36px; object-fit:contain; }
-  .daybox.done::after { content:"✔"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:46px; color:#7fe36d; text-shadow:0 2px 0 #1d5a14; }
-  .daybox.today { border-color:#ffd34d; box-shadow:0 0 12px #ffd34d; }
+/* ═══════ Bottom Nav ═══════ */
+#nav{position:absolute;left:0;right:0;bottom:0;height:68px;z-index:7;display:grid;grid-template-columns:repeat(5,1fr);
+  background:linear-gradient(var(--wood1),var(--wood2));border-top:3px solid var(--sand1);box-shadow:0 -6px 16px rgba(0,0,0,.4)}
+#nav button{background:none;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:12px;position:relative;text-shadow:0 1px 2px #000;border-left:1px solid rgba(0,0,0,.2);transition:background .2s;gap:2px}
+#nav button img{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+#nav button.on{background:linear-gradient(rgba(255,255,255,.12),transparent)}
+#nav button.on::before{content:"";position:absolute;top:-3px;left:12%;right:12%;height:3px;background:var(--gold);border-radius:0 0 3px 3px}
+#nav em{position:absolute;top:3px;right:12px;background:var(--red);font-style:normal;font-size:11px;border-radius:9px;padding:0 7px;border:2px solid #fff;font-weight:800}
 
-  .btn { background:linear-gradient(#9ef08d,#55c444); color:#17420f; border-radius:12px; padding:8px 14px; font-weight:800; font-size:14px; border:2px solid #2f7a25; box-shadow:0 3px 0 #2a5a1f; white-space:nowrap; }
-  .btn.cyan { background:linear-gradient(#7fe7fb,#2bb7dc); color:#0b3d4f; border-color:#127a96; box-shadow:0 3px 0 #0f5a70; }
-  .btn.red  { background:linear-gradient(#ff8a8a,#e04848); color:#fff; border-color:#8a1f1f; box-shadow:0 3px 0 #6a1717; }
-  .btn.wood { background:linear-gradient(#e0b27a,#b47e45); color:#3a2208; border-color:#6a4219; box-shadow:0 3px 0 #4a2c0f; }
-  .btn.gray { background:linear-gradient(#bbb,#888); color:#333; border-color:#555; box-shadow:0 3px 0 #444; }
-  .btn.sm { padding:5px 10px; font-size:12.5px; border-radius:10px; }
-  .btn.wide { width:100%; }
-  .btn:disabled { filter:grayscale(1); opacity:.55; }
-  .row { display:flex; gap:8px; align-items:center; } .row > * { flex:1; }
-  .bar { height:16px; background:#2a1716; border-radius:9px; overflow:hidden; border:2px solid #1a0c0b; margin:6px 0; position:relative; }
-  .bar i { display:block; height:100%; width:0; transition:width .6s; background:linear-gradient(90deg,#7fe7fb,#2bb7dc); }
-  .bar.hp i { background:linear-gradient(90deg,#ff8a8a,#d83a3a); }
-  .bar.ex i { background:linear-gradient(90deg,#9ef08d,#3fae35); }
-  .bar span { direction:ltr; unicode-bidi:isolate; position:absolute; inset:0; text-align:center; font-size:11px; line-height:12px; font-weight:800; text-shadow:0 1px 1px #000; }
-  .tag { display:inline-block; font-size:11px; padding:0 7px; border-radius:8px; background:#3b2120; color:#fff; margin:1px; }
-  .tag.rare { background:#8a4fd6; } .tag.ok { background:#3fae35; }
-  .muted { color:#e9c3b4; font-size:12px; }
-  .up { color:#3fae35 } .down { color:#d83a3a }
-  .sec { margin:12px 2px 6px; font-family:"Lalezar"; font-size:19px; color:#ffd9c9; }
-  .inp, select { padding:9px; border-radius:10px; border:2px solid #2a1716; font-size:14px; background:#fff6ea; color:#2a1716; width:100%; }
-  .bluepanel { background:linear-gradient(#155ea8,#0e4a8a); border:3px solid #3d8ae0; border-radius:10px; padding:10px; }
-  .ribbon { margin:0 auto -14px; width:fit-content; position:relative; z-index:1; background:linear-gradient(#ff8a8a,#e35858); padding:6px 30px; font-weight:800; font-size:16px;
-            clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%); }
-  .ribbon.blue { background:linear-gradient(#4aa0f0,#2a74c8); }
-  .ribbon.flat { margin-bottom:12px; }
-  .warlog .when { color:var(--cyan); font-weight:800; font-size:12.5px; margin:8px 2px 3px; direction:ltr; text-align:right; }
-  .chatbox { height:50vh; overflow-y:auto; background:#2f1a19; border:2px solid #6a3c39; border-radius:12px; padding:8px; font-size:13.5px; }
-  .msg { margin:5px 0; padding:6px 10px; border-radius:12px; background:#5a3431; max-width:85%; word-wrap:break-word; }
-  .msg.mine { background:#2f6a3a; margin-right:auto; }
-  .msg b { color:var(--gold); font-size:12px; display:block; }
-  .msg small { color:#d9b8aa; font-size:10px; }
-  .crewimg { image-rendering:pixelated; }
-  .swim { height:31px; width:31px; background:url(assets/fish1_1.png) 0 0 no-repeat; animation:swim 1.2s steps(12) infinite; display:inline-block; }
-  @keyframes swim { to { background-position:-372px 0 } }
+/* ═══════ Panels ═══════ */
+.panel{position:absolute;top:0;left:0;right:0;bottom:68px;z-index:8;background:linear-gradient(135deg,#0a1a3a,#0d2650);display:flex;flex-direction:column;animation:panelIn .22s ease-out}
+@keyframes panelIn{from{opacity:0;transform:translateY(20px)}}
+.ptitle{flex:none;text-align:center;font-family:"Lalezar";font-size:24px;padding:14px 50px 8px;text-shadow:0 2px 4px rgba(0,0,0,.5);position:relative;border-bottom:2px solid rgba(255,255,255,.08);background:linear-gradient(var(--ocean2),var(--ocean1))}
+.xbtn{position:absolute;top:10px;left:10px;width:38px;height:38px;border-radius:50%;background:linear-gradient(#ff8a8a,#e34b4b);border:3px solid rgba(255,255,255,.4);color:#fff;font-size:16px;font-weight:900;box-shadow:0 3px 0 #7a1f1f;transition:transform .15s}
+.xbtn:active{transform:scale(.9)}
+.tabs{flex:none;display:flex;gap:4px;padding:8px 8px 0;border-bottom:3px solid var(--ocean3);background:rgba(0,0,0,.2)}
+.tabs button{flex:1;padding:8px 4px 7px;border-radius:12px 12px 0 0;background:rgba(255,255,255,.06);color:rgba(255,255,255,.65);font-weight:800;font-size:13.5px;border:1px solid rgba(255,255,255,.08);border-bottom:0;transition:all .2s}
+.tabs button.on{background:linear-gradient(var(--ocean3),var(--ocean2));color:#fff;border-color:rgba(255,255,255,.2)}
+.pbody{flex:1;overflow-y:auto;padding:10px 10px 80px;-webkit-overflow-scrolling:touch}
+.backbtn{position:absolute;left:10px;bottom:14px;width:60px;height:50px;border-radius:14px;background:linear-gradient(var(--sand1),var(--sand3));border:2px solid var(--wood3);color:var(--wood2);font-size:26px;font-weight:900;box-shadow:0 3px 0 var(--wood3);z-index:2;transition:transform .15s}
+.backbtn:active{transform:scale(.92)}
 
-  #auth { position:absolute; inset:0; z-index:20; background:url(assets/boot_homebg_2.jpg) center/cover; display:flex; flex-direction:column; align-items:center; padding-top:24px; overflow-y:auto; }
-  #auth .logo { width:300px; max-width:80%; filter:drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
-  #auth .sub { color:#fff; text-shadow:0 1px 3px #000; margin:2px 16px 6px; text-align:center; font-size:14px; font-weight:800; }
-  #auth .ship { width:280px; animation:bob 3s ease-in-out infinite; }
-  .form { background:var(--bg); border:3px solid #6a3c39; border-radius:14px; padding:14px; width:88%; max-width:360px; box-shadow:0 8px 20px rgba(0,0,0,.5); }
-  .form input { width:100%; padding:11px; margin:5px 0; border-radius:10px; border:2px solid #2a1716; font-size:15px; direction:ltr; text-align:right; background:#fff6ea; }
-  .form .row { margin-top:6px; }
-  .err { color:#ffb3a8; font-size:13px; min-height:18px; margin-top:4px; }
+/* ═══════ Components ═══════ */
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:var(--radius);padding:12px;margin-bottom:8px;display:flex;gap:10px;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.2);backdrop-filter:blur(4px)}
+.card.col{flex-direction:column;align-items:stretch}
+.card.locked{opacity:.45}
+.card .info{flex:1;font-size:13px;line-height:1.65;min-width:0}
+.card .info b{font-size:15px}
+.icobox{width:62px;height:62px;border-radius:12px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;flex:none}
+.icobox img{max-width:54px;max-height:54px}
+.mission{background:linear-gradient(135deg,rgba(180,130,50,.2),rgba(140,90,20,.15));border-color:var(--sand2)}
 
-  #modal { position:absolute; inset:0; z-index:30; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; }
-  #modal .box { background:var(--bg); border:3px solid #6a3c39; border-radius:14px; width:90%; max-width:390px; padding:14px; display:flex; gap:10px; animation:pin .2s; max-height:85vh; overflow:auto; box-shadow:0 10px 30px rgba(0,0,0,.6); }
-  #modal .npc { width:86px; align-self:flex-end; }
-  #modal .txt { flex:1; font-size:14px; line-height:1.75; }
-  #modal .txt h3 { margin:0 0 6px; font-family:"Lalezar"; font-weight:400; font-size:22px; color:var(--gold); }
-  #toast { position:absolute; bottom:96px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.88); padding:8px 16px; border-radius:20px; font-size:13px; z-index:40; max-width:90%; text-align:center; }
+.rowc{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:var(--radius);padding:7px 10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.rowc.me{background:linear-gradient(135deg,rgba(255,211,77,.12),rgba(255,180,50,.08));border-color:var(--gold)}
+.rowc .rk{font-family:"Lalezar";font-size:22px;width:34px;text-align:center;color:var(--gold)}
+.rowc .av{width:48px;height:48px;border-radius:10px;border:2px solid rgba(255,255,255,.15);background:var(--ocean1) center/cover no-repeat;flex:none}
+.rowc .nm{flex:1;font-weight:800;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rowc .nm small{display:block;font-weight:600;font-size:11.5px;color:rgba(255,255,255,.55)}
+.score{display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.3);border-radius:10px;padding:3px 10px;font-family:"Lalezar";font-size:19px;color:var(--gold);direction:ltr}
+.score img{width:22px;height:22px;object-fit:contain}
 
-  /* ===== original Hamour palette (sand / wood / gold) over the new layout ===== */
-  :root { --bg:#f6e3b4; --ink:#3a230c; --wood:#7a4a1e; --wood2:#a86b32; --edge:#d9a35c; --cream:#fff8e6; }
-  .panel { background:var(--bg); color:var(--ink); background-image:none; }
-  .ptitle { background:linear-gradient(var(--wood2),var(--wood)); color:#fff; border-bottom:3px solid var(--edge); }
-  .tabs { border-bottom-color:var(--wood2); background:#ecd29a; }
-  .tabs button { background:var(--cream); color:var(--wood); border-color:var(--edge); }
-  .tabs button.on { background:linear-gradient(var(--wood2),var(--wood)); color:#fff; border-color:var(--wood); }
-  .card, .rowc { background:var(--cream); border-color:var(--edge); color:var(--ink); box-shadow:0 2px 0 #c99a55; }
-  .rowc.me { background:#ffe9a8; border-color:var(--wood2); }
-  .rowc .nm small, .muted { color:#7a6040; }
-  .card.mission { background:linear-gradient(#f1d9a6,#e3c07c); border-color:var(--wood2); }
-  .icobox { background:#ecd29a; border-color:var(--edge); }
-  .score { background:#3a230c; }
-  .sec { color:var(--wood); }
-  .pod.p1 { background:linear-gradient(#d9a35c,#a86b32); border-top-color:#ffd34d; color:#fff; }
-  .pod.p2, .pod.p3 { background:linear-gradient(#c9935a,#8a5524); border-top-color:#f1d9a6; color:#fff; }
-  .shopcard { background:#fffdf3; border-color:var(--edge); }
-  .daybox { background:var(--cream); border-color:var(--edge); color:var(--ink); }
-  .ribbon { background:linear-gradient(var(--wood2),var(--wood)); color:#fff; }
-  .ribbon.blue { background:linear-gradient(#5aa9e8,#1f62b0); }
-  .bluepanel { background:linear-gradient(#2a74c8,#1b5aa6); border-color:#5aa9e8; color:#fff; }
-  .bluepanel .rowc { color:#fff; }
-  .bar { background:#3b2410; border-color:var(--edge); }
-  .btn { background:linear-gradient(#5fc24a,#2f8a24); color:#fff; border-color:#1f5c17; box-shadow:0 3px 0 #1f5c17; text-shadow:0 1px 1px #000; }
-  .btn.cyan { background:linear-gradient(#5aa9e8,#1f62b0); color:#fff; border-color:#10356d; box-shadow:0 3px 0 #10356d; }
-  .btn.wood { background:linear-gradient(#ffcf4a,#d18f12); color:#3a230c; border-color:#8a5b06; box-shadow:0 3px 0 #8a5b06; text-shadow:none; }
-  .btn.red  { background:linear-gradient(#e86a5a,#b0301f); border-color:#6d1b10; box-shadow:0 3px 0 #6d1b10; }
-  .tag { background:#e9d3a0; color:var(--ink); } .tag.rare { background:#7b3fc4; color:#fff; } .tag.ok { background:#2f8a24; color:#fff; }
-  .backbtn { background:linear-gradient(var(--wood2),var(--wood)); border-color:#3a230c; }
-  .chatbox { background:#fffdf5; border-color:var(--edge); color:var(--ink); }
-  .msg { background:#f1e2bd; } .msg.mine { background:#cdeac0; } .msg b { color:var(--wood); } .msg small { color:#8a7550; }
-  .warlog .when { color:var(--wood); }
-  .form { background:rgba(246,227,180,.96); border-color:var(--wood2); color:var(--ink); }
-  .err { color:#b0301f; }
-  #modal .box { background:var(--bg); border-color:var(--wood2); color:var(--ink); }
-  #modal .txt h3 { color:var(--wood); text-shadow:none; }
-  #gearMenu { background:var(--cream); border-color:var(--edge); }
-  #gearMenu button { color:var(--ink); border-bottom-color:#ecd29a; }
-  #nav { background:linear-gradient(#8a5524,#5c3412); border-top-color:var(--edge); }
-  #nav button.on { background:linear-gradient(#a86b32,#7a4a1e); }
-  .pill { background:rgba(58,35,12,.75); border-color:var(--edge); }
-  .barrel { background:linear-gradient(var(--wood2),var(--wood)); border-color:#3a230c; }
-  .profile { background:linear-gradient(90deg, rgba(58,35,12,0), rgba(58,35,12,.75) 30%, rgba(58,35,12,.75)); }
-  .avatar { border-color:var(--edge); }
-  #statusbar { background:rgba(58,35,12,.7); }
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end;margin:22px 0 14px}
+.pod{text-align:center;padding:28px 4px 20px;position:relative;clip-path:polygon(0 0,100% 0,100% 90%,50% 100%,0 90%);border-radius:14px 14px 0 0}
+.pod.p1{background:linear-gradient(135deg,#ffd34d,#c99a20);border-top:6px solid #fff;padding-top:32px;min-height:200px}
+.pod.p2,.pod.p3{background:linear-gradient(135deg,var(--ocean3),var(--ocean2));border-top:6px solid rgba(255,255,255,.3);min-height:170px}
+.podwrap{position:relative}
+.medal{position:absolute;top:-18px;left:50%;transform:translateX(-50%);width:40px;height:40px;border-radius:50%;font-family:"Lalezar";font-size:20px;line-height:35px;text-align:center;border:3px solid #fff;z-index:2;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.m1{background:linear-gradient(#fff1a8,#f2b51b);color:#5a3a00}.m2{background:linear-gradient(#ffffff,#a9b6c9);color:#2a3a5a}.m3{background:linear-gradient(#ffd1a8,#c9733a);color:#4a2000}
+.pod .av{width:66px;height:66px;margin:0 auto 4px;border-radius:10px;border:3px solid #fff;background:var(--ocean1) center/cover no-repeat;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.pod .pn{font-weight:800;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod .score{justify-content:center;margin:4px auto 0;width:fit-content;font-size:16px}
+
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.shopcard{background:rgba(255,255,255,.08);color:#fff;border-radius:var(--radius);border:2px solid rgba(255,255,255,.1);text-align:center;padding:8px 4px 6px;position:relative;min-height:130px;transition:border-color .2s}
+.shopcard:hover{border-color:rgba(255,255,255,.25)}
+.shopcard img.pic{height:58px;max-width:100%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+.price{display:flex;align-items:center;justify-content:center;gap:3px;font-family:"Lalezar";font-size:16px;direction:ltr}
+.price img{width:18px;height:18px;object-fit:contain}
+.shopcard .nm{font-size:11.5px;font-weight:800}
+.shopcard .req{font-size:10.5px;color:rgba(255,255,255,.5);min-height:14px}
+.shopcard .i{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:var(--cyan);color:var(--ocean1);font-weight:900;font-size:12px;line-height:22px;cursor:pointer}
+.shopcard.owned{border-color:var(--green);box-shadow:0 0 8px rgba(95,194,74,.2)}
+.shopbtn{display:block;width:100%;margin-top:6px;background:linear-gradient(var(--sand1),var(--sand3));color:var(--wood2);border-radius:10px;padding:7px;font-weight:800;font-size:13px;border:2px solid var(--wood3);box-shadow:0 2px 0 var(--wood3);transition:transform .15s}
+.shopbtn:active{transform:scale(.96)}
+.shopbtn:disabled{filter:grayscale(.8);opacity:.5}
+
+.daygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.day{text-align:center}.day small{display:block;font-weight:800;font-size:13px;margin-bottom:3px}
+.daybox{height:86px;border-radius:10px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;font-family:"Lalezar";font-size:15px;direction:ltr}
+.daybox img{width:38px;height:38px;object-fit:contain}
+.daybox.done::after{content:"✔";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:48px;color:var(--green);text-shadow:0 3px 8px rgba(0,0,0,.4)}
+.daybox.today{border-color:var(--gold);box-shadow:0 0 16px rgba(255,211,77,.3)}
+
+.btn{background:linear-gradient(var(--green),#2f8a24);color:#fff;border-radius:12px;padding:9px 16px;font-weight:800;font-size:14px;border:2px solid #1f5c17;box-shadow:0 3px 0 #1f5c17;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.3);transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.btn.cyan{background:linear-gradient(var(--cyan),#1a9ac0);color:#fff;border-color:#0a6a8a;box-shadow:0 3px 0 #0a6a8a}
+.btn.red{background:linear-gradient(#ff6a6a,#d03a2a);color:#fff;border-color:#8a1a10;box-shadow:0 3px 0 #8a1a10}
+.btn.wood{background:linear-gradient(var(--sand1),var(--sand3));color:var(--wood2);border-color:var(--wood3);box-shadow:0 3px 0 var(--wood3);text-shadow:none}
+.btn.gray{background:linear-gradient(#666,#444);color:#ccc;border-color:#333;box-shadow:0 3px 0 #222}
+.btn.sm{padding:5px 10px;font-size:12.5px;border-radius:10px}
+.btn.wide{width:100%}
+.btn:disabled{filter:grayscale(1);opacity:.45}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+
+.bar{height:18px;background:rgba(0,0,0,.4);border-radius:10px;overflow:hidden;border:2px solid rgba(255,255,255,.08);margin:6px 0;position:relative}
+.bar i{display:block;height:100%;width:0;transition:width .6s;background:linear-gradient(90deg,var(--cyan),#1a7ac0);border-radius:8px}
+.bar.hp i{background:linear-gradient(90deg,#ff6a6a,#d03a2a)}
+.bar.ex i{background:linear-gradient(90deg,var(--green),#2a8a1a)}
+.bar span{direction:ltr;unicode-bidi:isolate;position:absolute;inset:0;text-align:center;font-size:11px;line-height:14px;font-weight:800;text-shadow:0 1px 2px #000}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:8px;background:rgba(255,255,255,.1);color:#fff;margin:1px}
+.tag.rare{background:rgba(138,79,214,.4);border:1px solid rgba(138,79,214,.6)}.tag.ok{background:rgba(95,194,74,.3);border:1px solid rgba(95,194,74,.5)}
+.muted{color:rgba(255,255,255,.5);font-size:12px}
+.up{color:var(--green)}.down{color:var(--red)}
+.sec{margin:14px 2px 8px;font-family:"Lalezar";font-size:19px;color:var(--sand1)}
+.inp,select{padding:10px;border-radius:12px;border:2px solid rgba(255,255,255,.15);font-size:14px;background:rgba(255,255,255,.08);color:#fff;width:100%;backdrop-filter:blur(4px)}
+.inp::placeholder{color:rgba(255,255,255,.35)}
+.bluepanel{background:linear-gradient(135deg,rgba(18,86,160,.5),rgba(13,59,122,.5));border:2px solid rgba(255,255,255,.12);border-radius:var(--radius);padding:12px;backdrop-filter:blur(4px)}
+.ribbon{margin:0 auto -14px;width:fit-content;position:relative;z-index:1;background:linear-gradient(var(--red),#b83a3a);padding:7px 32px;font-weight:800;font-size:16px;
+  clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.ribbon.blue{background:linear-gradient(var(--ocean3),var(--ocean2))}
+.ribbon.flat{margin-bottom:14px}
+.warlog .when{color:var(--cyan);font-weight:800;font-size:12.5px;margin:8px 2px 3px;direction:ltr;text-align:right}
+
+.chatbox{height:50vh;overflow-y:auto;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);padding:8px;font-size:13.5px}
+.msg{margin:5px 0;padding:7px 12px;border-radius:14px;background:rgba(255,255,255,.06);max-width:85%;word-wrap:break-word;border:1px solid rgba(255,255,255,.05)}
+.msg.mine{background:rgba(95,194,74,.12);border-color:rgba(95,194,74,.2);margin-right:auto}
+.msg b{color:var(--gold);font-size:12px;display:block}
+.msg small{color:rgba(255,255,255,.4);font-size:10px}
+.crewimg{image-rendering:pixelated}
+.swim{height:31px;width:31px;background:url(assets/fish1_1.png) 0 0 no-repeat;animation:swim 1.2s steps(12) infinite;display:inline-block}
+@keyframes swim{to{background-position:-372px 0}}
+
+/* ═══════ Auth Screen ═══════ */
+#auth{position:absolute;inset:0;z-index:20;background:url(assets/boot_homebg_2.jpg) center/cover;display:flex;flex-direction:column;align-items:center;padding-top:20px;overflow-y:auto}
+#auth::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,20,60,.4),rgba(0,10,30,.7));pointer-events:none}
+#auth>*{position:relative;z-index:1}
+#auth .logo{width:300px;max-width:80%;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+#auth .sub{color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.5);margin:4px 16px 8px;text-align:center;font-size:14px;font-weight:800}
+#auth .ship{width:280px;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 8px 16px rgba(0,0,0,.4))}
+.form{background:rgba(10,42,90,.85);backdrop-filter:blur(12px);border:2px solid rgba(255,255,255,.15);border-radius:18px;padding:16px;width:88%;max-width:360px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.form input{width:100%;padding:12px;margin:5px 0;border-radius:12px;border:2px solid rgba(255,255,255,.15);font-size:15px;direction:ltr;text-align:right;background:rgba(255,255,255,.08);color:#fff}
+.form input::placeholder{color:rgba(255,255,255,.4)}
+.form .row{margin-top:8px}
+.err{color:#ffb3a8;font-size:13px;min-height:18px;margin-top:4px}
+
+/* ═══════ Modal & Toast ═══════ */
+#modal{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center}
+#modal .box{background:linear-gradient(135deg,#0d2650,#0a1a3a);border:2px solid rgba(255,255,255,.15);border-radius:18px;width:90%;max-width:390px;padding:16px;display:flex;gap:12px;animation:panelIn .2s;max-height:85vh;overflow:auto;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+#modal .npc{width:88px;align-self:flex-end;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+#modal .txt{flex:1;font-size:14px;line-height:1.75}
+#modal .txt h3{margin:0 0 6px;font-family:"Lalezar";font-weight:400;font-size:22px;color:var(--gold);text-shadow:0 2px 4px rgba(0,0,0,.3)}
+#toast{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(10,42,90,.92);backdrop-filter:blur(8px);padding:10px 18px;border-radius:22px;font-size:13px;z-index:40;max-width:90%;text-align:center;border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 20px rgba(0,0,0,.4)}
 </style>
 </head>
 <body>
@@ -284,11 +270,11 @@
   <div id="scene">
    <div id="map">
     <div class="cloud"></div><div class="cloud c2"></div><div class="gull"></div><div class="gull g2"></div>
-    <div class="tree" style="left:-1.46%; top:48.91%;"></div>
-    <div class="tree t3" style="left:-4.58%; top:72.34%;"></div>
-    <div class="tree t2" style="left:78.54%; top:67.81%;"></div>
+    <div class="tree" style="left:-1.5%;top:49%"></div>
+    <div class="tree t3" style="left:-4.5%;top:72%"></div>
+    <div class="tree t2" style="left:79%;top:68%"></div>
     <div class="obj" id="o-arena" onclick="openPanel('pet')"><img src="assets/arena_building_1.png" alt=""><span class="lbl">التنين</span></div>
-    <div class="net" style="left:66.25%; top:50.31%;"></div>
+    <div class="net" style="left:66%;top:50%"></div>
     <div class="obj" id="o-ship" onclick="openPanel('fish')"><img id="shipImg" src="assets/ship_new_1_1.png" alt=""><span class="lbl">سفينتك</span></div>
     <div class="obj" id="o-shipyard" onclick="openPanel('shop','ships')"><img src="assets/shipyard_1_2.png" alt=""><span class="lbl" id="syLbl">مبنى السفن</span><em id="syBadge" class="hidden"></em></div>
     <div class="obj" id="o-defend" onclick="openPanel('war')"><img src="assets/defend_1.png" alt=""><span class="lbl">الدفاع</span></div>
@@ -310,12 +296,12 @@
       <span class="lvbadge" id="tLvl">1</span>
       <div class="chips" id="chips"></div>
     </div>
-    <div id="statusbar">⚓ لبدء الصيد أضغط على السفينة.</div>
+    <div id="statusbar">⚓ لبدء الصيد اضغط على السفينة</div>
   </div>
 
   <div class="side">
-    <button class="sidebtn" onclick="openPanel('chat')" aria-label="الدردشة">•••</button>
-    <button class="sidebtn round" onclick="openPanel('daily','login')" aria-label="الهدية اليومية"><em id="giftBadge" class="hidden">!</em></button>
+    <button class="sidebtn" onclick="openPanel('chat')" aria-label="الدردشة">💬</button>
+    <button class="sidebtn round" onclick="openPanel('daily','login')" aria-label="الهدية اليومية"><em id="giftBadge" class="hidden">!</em>🎁</button>
   </div>
 
   <div id="gearMenu" class="hidden">
@@ -350,18 +336,18 @@ let S = null, CAT = null, clockOffset = 0, tick = null, chatKind = "world", chat
 const TAB = {};
 
 const PANELS = {
-  fish:     { title:"رحلة صيد" },
-  warehouse:{ title:"مخزن السمك", tabs:[["store","المخزن"],["fish","أسعار السمك"]] },
-  shop:     { title:"المتجر", tabs:[["ships","سفن"],["crew","طواقم"],["shield","حماية"],["mine","المستودع"]] },
-  daily:    { title:"المهام اليومية", tabs:[["missions","المهام"],["login","تسجيل الدخول"]] },
-  events:   { title:"الفعاليات", tabs:[["monster","وحش العالم"],["arena","الحلبة"],["rank","الترتيب"]] },
-  tribe:    { title:"القبائل" },
-  war:      { title:"الحرب", tabs:[["attacked","الهجمات"],["mine","هجماتي"],["targets","هجوم"]] },
-  pet:      { title:"التنين" },
-  chat:     { title:"الدردشة" },
-  me:       { title:"الإعدادات" }
+  fish:     { title:"رحلة صيد ⛵" },
+  warehouse:{ title:"مخزن السمك 🐟", tabs:[["store","المخزن"],["fish","أسعار السمك"]] },
+  shop:     { title:"المتجر 🏪", tabs:[["ships","سفن"],["crew","طواقم"],["shield","حماية"],["mine","المستودع"]] },
+  daily:    { title:"المهام اليومية ⭐", tabs:[["missions","المهام"],["login","تسجيل الدخول"]] },
+  events:   { title:"الفعاليات 🏆", tabs:[["monster","وحش العالم"],["arena","الحلبة"],["rank","الترتيب"]] },
+  tribe:    { title:"القبائل ⚔️" },
+  war:      { title:"الحرب ⚔️", tabs:[["attacked","الهجمات"],["mine","هجماتي"],["targets","هجوم"]] },
+  pet:      { title:"التنين 🐉" },
+  chat:     { title:"الدردشة 💬" },
+  me:       { title:"الملف الشخصي 👤" }
 };
-const PET_NAMES = { 1:"تنين الرعد", 2:"تنين النار", 4:"تنين الجليد" };
+const PET_NAMES = { 1:"تنين الرعد ⚡", 2:"تنين النار 🔥", 4:"تنين الجليد ❄️" };
 
 const fmt = n => Number(n || 0).toLocaleString("en-US");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -373,8 +359,8 @@ const stamp = t => { const d = new Date(t), p = n => String(n).padStart(2,"0"); 
 const avatarOf = name => `assets/avatar_${(String(name || "").split("").reduce((a, c) => a + c.charCodeAt(0), 0) % 2) + 1}.png`;
 const jsq = s => esc(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
-function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.add("hidden"), 2800); }
-function modal(html, npc) { $("modalNpc").src = "assets/" + (npc || "npc_1.png"); $("modalTxt").innerHTML = html + '<div style="margin-top:10px"><button class="btn" onclick="closeModal()">حسناً</button></div>'; $("modal").classList.remove("hidden"); }
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.add("hidden"), 3000); }
+function modal(html, npc) { $("modalNpc").src = "assets/" + (npc || "npc_1.png"); $("modalTxt").innerHTML = html + '<div style="margin-top:12px"><button class="btn" onclick="closeModal()">حسناً</button></div>'; $("modal").classList.remove("hidden"); }
 function closeModal() { $("modal").classList.add("hidden"); }
 const errMsg = e => (e && (e.message || e.error_description)) || String(e);
 function flag(k) { try { return localStorage.getItem("hamour_" + k) === "1"; } catch (e) { return false; } }
@@ -384,7 +370,7 @@ function toggleGear() { $("gearMenu").classList.toggle("hidden"); }
 async function rpc(name, args) { const { data, error } = await sb.rpc(name, args || {}); if (error) throw new Error(error.message); return data; }
 async function act(name, args, after) { try { const r = await rpc(name, args); await refresh(); if (after) after(r); return r; } catch (e) { toast(errMsg(e)); } }
 
-// ===== auth =====
+// ═══════ Auth ═══════
 function loginEmail() { const e = $("lUser").value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) throw new Error("اكتب بريداً إلكترونياً صحيحاً"); return e; }
 function authErrorAr(m) {
   if (/Invalid login/i.test(m)) return "البريد أو كلمة المرور غير صحيحة";
@@ -400,7 +386,7 @@ $("btnSignup").onclick = async () => { $("authErr").textContent = ""; try { cons
 $("btnNick").onclick = async () => { $("nickErr").textContent = ""; try { await rpc("create_profile", { p_nickname: $("nick").value }); await boot(); } catch (e) { $("nickErr").textContent = errMsg(e); } };
 async function logout() { await sb.auth.signOut(); location.reload(); }
 
-// ===== state =====
+// ═══════ State ═══════
 async function refresh() { S = await rpc("get_state"); if (S.needs_profile) return false; clockOffset = new Date(S.now).getTime() - Date.now(); render(); return true; }
 async function boot() {
   const { data } = await sb.auth.getSession();
@@ -444,12 +430,12 @@ function render() {
   const open = document.querySelector(".panel:not(.hidden)");
   if (open && open.dataset.name !== "chat" && !(open.dataset.name === "tribe" && TAB.tribe === "chat")) renderPanel(open.dataset.name);
 }
-async function loadMonsterHp() {} // the original home screen shows no monster; it lives in the events panel
+async function loadMonsterHp() {}
 function fishingLeft() { const p = S && S.profile; return p && p.fishing_until ? secsTo(p.fishing_until) : null; }
 function onTick() {
   if (!S || !S.profile) return;
   const p = S.profile, left = fishingLeft(), st = $("statusbar");
-  if (left === null) { st.textContent = "⚓ لبدء الصيد أضغط على السفينة."; $("scene").classList.remove("away"); }
+  if (left === null) { st.textContent = "⚓ لبدء الصيد اضغط على السفينة"; $("scene").classList.remove("away"); }
   else if (left > 0) { st.textContent = `🎣 ${p.fishing_auto_until ? "صيد تلقائي" : "تصطاد"} في ${spot(p.fishing_spot).name_ar} – ${dur(left)}`; $("scene").classList.add("away"); }
   else { st.textContent = "✅ عادت السفينة! اضغط عليها لجمع الصيد"; $("scene").classList.remove("away"); }
   const up = secsTo(p.upgrade_until);
@@ -460,7 +446,7 @@ function onTick() {
   updateFishTimer();
 }
 
-// ===== panel framework =====
+// ═══════ Panel Framework ═══════
 function ensurePanel(name) {
   let el = $("p-" + name);
   if (!el) {
@@ -506,18 +492,18 @@ function rankRows(list, valFn, icon, meName, from = 3) {
      <span class="nm">${esc(r.nickname || r.name)}${r.sub ? `<small>${r.sub}</small>` : ""}</span><span class="score"><img src="assets/${icon}" alt="">${valFn(r)}</span></div>`).join("");
 }
 
-// ===== fishing =====
+// ═══════ Fishing ═══════
 function renderFish() {
   const p = S.profile, sh = ship(p.ship_id), left = fishingLeft();
   const speed = Math.min(80, sh.speed_pct + p.crew_speed), cap = Math.round(sh.capacity * (1 + p.crew_cap / 100));
   let h = `<div class="card"><div class="icobox" style="width:100px"><img src="assets/${sh.image}" alt=""></div><div class="info"><b>${esc(sh.name_ar)}</b><br>
-      سعة الصيد ${cap} · سرعة الصيد +${speed}% · حظ +${sh.luck}<br><span class="muted">السعة ${fmt(p.wh_used)}/${fmt(p.wh_cap)}</span></div></div>`;
+      سعة الصيد ${cap} · سرعة +${speed}% · حظ +${sh.luck}<br><span class="muted">المخزن ${fmt(p.wh_used)}/${fmt(p.wh_cap)}</span></div></div>`;
   if (left !== null) {
     const auto = !!p.fishing_auto_until;
     h += `<div class="card col" style="text-align:center"><div><span class="swim"></span> <b>${auto ? "صيد تلقائي" : "تصطاد"} في ${esc(spot(p.fishing_spot).name_ar)}</b> <span class="swim"></span></div>
-      <div class="bar"><i id="fishProg"></i></div><div class="num gold-txt" style="font-size:28px" id="fishLeft"></div>
+      <div class="bar"><i id="fishProg"></i></div><div class="num gold-txt" style="font-size:30px" id="fishLeft"></div>
       ${auto ? `<div class="muted">ينتهي الصيد التلقائي بعد <span data-count="${p.fishing_auto_until}" data-done="انتهى"></span></div>` : ""}
-      <div class="row" style="margin-top:8px"><button class="btn" style="flex:2" id="btnCollect" onclick="collect()">اجمع الصيد</button><button class="btn red" onclick="cancelFish()">إيقاف الصيد</button></div></div>`;
+      <div class="row" style="margin-top:10px"><button class="btn" style="flex:2" id="btnCollect" onclick="collect()">اجمع الصيد 🐟</button><button class="btn red" onclick="cancelFish()">إيقاف</button></div></div>`;
   } else {
     h += `<div class="card"><div class="icobox"><img src="assets/autofishing_3.png" alt=""></div><div class="info"><b>صيد تلقائي</b><br><span class="muted">تواصل السفينة الصيد وأنت خارج اللعبة (لؤلؤة لكل ساعة)</span></div>
       <select id="autoHours" style="width:auto"><option value="0">رحلة واحدة</option><option value="1">ساعة</option><option value="2">ساعتان</option><option value="4">4 ساعات</option><option value="8">8 ساعات</option></select></div>
@@ -526,7 +512,7 @@ function renderFish() {
       const ok = p.ship_id >= s.min_ship, secs = Math.max(20, Math.round(s.minutes * 60 * (100 - speed) / 100));
       const fishes = CAT.fish.filter(f => f.spot === s.id).map(f => `<span class="tag ${f.rare ? "rare" : ""}">${esc(f.name_ar)}</span>`).join("");
       h += `<div class="card ${ok ? "" : "locked"}"><div class="icobox"><img src="assets/gofishing_3.png" alt=""></div><div class="info"><b>${esc(s.name_ar)}</b> · ⏱ ${dur(secs)} · ×${s.catch_mult}<br>${fishes}
-        ${ok ? "" : `<br>🔒 تحتاج سفينة رقم ${s.min_ship}`}</div><button class="btn sm" ${ok ? "" : "disabled"} onclick="startFish(${s.id})">إذهب للصيد</button></div>`;
+        ${ok ? "" : `<br>🔒 تحتاج سفينة رقم ${s.min_ship}`}</div><button class="btn sm" ${ok ? "" : "disabled"} onclick="startFish(${s.id})">إذهب للصيد ⛵</button></div>`;
     }
   }
   body("fish").innerHTML = h; updateFishTimer();
@@ -547,18 +533,18 @@ async function collect() {
     if (r.level_after > r.level_before) extra += `<br>⭐ <b>ارتفع مستواك إلى ${r.level_after}!</b>`;
     if (r.still_auto) extra += `<br>⛵ الصيد التلقائي مستمر.`;
     if (!flag("sold")) extra += `<br><br>يا القبطان! لنقوم ببيع الأسماك بسرعة قبل تفسد وتنخفض أسعارها.`;
-    modal(`<h3>صيد موفق!</h3>رجعت من ${esc(r.spot)} بـ <b>${fmt(r.count)}</b> سمكة:<br>${list}<br>قيمتها: <b class="gold-txt">${fmt(r.value)}</b> ذهب · خبرة +${fmt(r.exp)}${extra}`);
+    modal(`<h3>صيد موفق! 🎣</h3>رجعت من ${esc(r.spot)} بـ <b>${fmt(r.count)}</b> سمكة:<br>${list}<br>قيمتها: <b class="gold-txt">${fmt(r.value)}</b> ذهب · خبرة +${fmt(r.exp)}${extra}`);
   });
 }
 
-// ===== warehouse =====
+// ═══════ Warehouse ═══════
 function upgradeBox(kind) {
   const p = S.profile, isWh = kind === "warehouse", lv = isWh ? p.warehouse_lv : p.shipyard_lv;
   const cost = isWh ? p.wh_cost : p.sy_cost, secs = isWh ? p.wh_secs : p.sy_secs, busy = p.upgrade_building === kind, other = p.upgrade_building && !busy;
-  if (lv >= 20) return `<div class="card"><b>وصلت لأعلى مستوى</b></div>`;
+  if (lv >= 20) return `<div class="card"><b>🏆 وصلت لأعلى مستوى</b></div>`;
   return `<div class="card"><div class="info"><div class="price" style="justify-content:flex-start"><img src="assets/gold_3.png" alt="" style="width:24px;height:24px"> <b class="num gold-txt" style="font-size:22px">${fmt(cost)}</b></div>
       <span class="muted">⏱ ${dur(secs)} · المستوى ${lv} ← ${lv + 1}${other ? " · يوجد بناء آخر قيد الترقية" : ""}</span></div>
-      ${busy ? `<div style="text-align:center"><b class="num" style="font-size:22px" data-count="${p.upgrade_until}" data-done="اكتمل!"></b><br><button class="btn cyan sm" onclick="speedup()">أنهِ الآن باللؤلؤ</button></div>`
+      ${busy ? `<div style="text-align:center"><b class="num" style="font-size:22px" data-count="${p.upgrade_until}" data-done="اكتمل!"></b><br><button class="btn cyan sm" onclick="speedup()">أنهِ الآن باللؤلؤ 💎</button></div>`
              : `<button class="btn cyan" style="padding:12px 24px;font-size:17px" ${other ? "disabled" : ""} onclick="upgrade('${kind}')">ترقية ⬆</button>`}</div>`;
 }
 function renderWarehouse() {
@@ -567,108 +553,108 @@ function renderWarehouse() {
     body("warehouse").innerHTML = `<div class="grid3">${CAT.fish.map(f => {
       const tr = f.price > f.price_prev ? `<span class="up">▲</span>` : f.price < f.price_prev ? `<span class="down">▼</span>` : "";
       return `<div class="shopcard" style="min-height:110px"><img class="pic crewimg" src="assets/getfish_1.png" alt="" style="height:44px;width:44px"><div class="nm">${esc(f.name_ar)} ${f.rare ? '<span class="tag rare">نادر</span>' : ""}</div>
-        <div class="price"><img src="assets/gold_3.png" alt="">${fmt(f.price)} ${tr}</div><div class="req" style="color:#5a3a1b">${esc(spot(f.spot).name_ar)}</div></div>`; }).join("")}</div>
-      <p class="muted" style="text-align:center">الأسعار تتغير كل ساعة</p>`;
+        <div class="price"><img src="assets/gold_3.png" alt="">${fmt(f.price)} ${tr}</div><div class="req">${esc(spot(f.spot).name_ar)}</div></div>`; }).join("")}</div>
+      <p class="muted" style="text-align:center">الأسعار تتغير كل ساعة 📊</p>`;
     return;
   }
   let total = 0; w.forEach(x => total += x.qty * x.price);
-  body("warehouse").innerHTML = `<div class="num" style="text-align:center;font-size:21px;margin:2px 0 12px">السعة <span dir="ltr">${fmt(p.wh_used)}/${fmt(p.wh_cap)}</span></div>
+  body("warehouse").innerHTML = `<div class="num" style="text-align:center;font-size:21px;margin:4px 0 14px">السعة <span dir="ltr">${fmt(p.wh_used)}/${fmt(p.wh_cap)}</span></div>
     <div class="ribbon blue">مخزن السمك lvl ${p.warehouse_lv}</div>
-    <div class="bluepanel" style="padding-top:24px;min-height:200px">
-      ${w.length ? w.map(x => `<div class="rowc" style="background:rgba(0,0,0,.18);border-color:#3d8ae0"><span class="av crewimg" style="background:#0b2f5a url(assets/getfish_1.png) center/30px no-repeat"></span>
+    <div class="bluepanel" style="padding-top:26px;min-height:200px">
+      ${w.length ? w.map(x => `<div class="rowc"><span class="av crewimg" style="background:rgba(0,0,0,.3) url(assets/getfish_1.png) center/30px no-repeat"></span>
          <span class="nm">${esc(x.name)} ${x.rare ? '<span class="tag rare">نادر</span>' : ""}<small>الكمية ${fmt(x.qty)} · السعر ${fmt(x.price)}</small></span>
          <button class="btn sm" onclick="sell(${x.fish_id})">بيع ${fmt(x.qty * x.price)}</button></div>`).join("")
-       : `<p style="text-align:center;margin-top:60px">لا يوجد لديك سمك حالياً</p>`}
-      ${w.length ? `<button class="btn wide" style="margin-top:6px" onclick="sell(null)">بيع الكل · ${fmt(total)} ذهب</button>` : ""}
-    </div><div style="height:10px"></div>${upgradeBox("warehouse")}`;
+       : `<p style="text-align:center;margin-top:60px;opacity:.5">لا يوجد لديك سمك حالياً 🐟</p>`}
+      ${w.length ? `<button class="btn wide" style="margin-top:8px" onclick="sell(null)">بيع الكل · ${fmt(total)} ذهب 💰</button>` : ""}
+    </div><div style="height:12px"></div>${upgradeBox("warehouse")}`;
 }
-async function upgrade(kind) { const p = S.profile, isWh = kind === "warehouse"; if (!confirm(`هل تريد الترقية إلى المستوى ${(isWh ? p.warehouse_lv : p.shipyard_lv) + 1}؟\nالتكلفة ${fmt(isWh ? p.wh_cost : p.sy_cost)} ذهب`)) return; await act("upgrade_building", { p_building: kind }, () => toast("بدأت الترقية. تحتاج عملية ترقية البناء إلى وقت محدد")); }
-async function speedup() { await act("speedup_upgrade", {}, r => toast(`تمت الترقية بنجاح! (${r.pearls} لؤلؤة)`)); }
+async function upgrade(kind) { const p = S.profile, isWh = kind === "warehouse"; if (!confirm(`هل تريد الترقية إلى المستوى ${(isWh ? p.warehouse_lv : p.shipyard_lv) + 1}؟\nالتكلفة ${fmt(isWh ? p.wh_cost : p.sy_cost)} ذهب`)) return; await act("upgrade_building", { p_building: kind }, () => toast("بدأت الترقية ⏳")); }
+async function speedup() { await act("speedup_upgrade", {}, r => toast(`تمت الترقية بنجاح! (${r.pearls} لؤلؤة) ✅`)); }
 async function sell(fishId) {
   if (!fishId && !confirm("هل تريد بيع كل الاسماك؟")) return;
-  await act("sell_fish", fishId ? { p_fish: fishId } : {}, r => { toast(`حصلت على ${fmt(r.gold)} قطعة ذهبية قيمة بيع السمك 💰`);
-    if (!flag("sold")) { setFlag("sold"); modal(`<h3>تهانينا أيها الصياد!</h3>لقد انتهيت من مهمة بيع الاسماك.<br>يمكنك شراء سفينة جديدة من المتجر.`); } });
+  await act("sell_fish", fishId ? { p_fish: fishId } : {}, r => { toast(`حصلت على ${fmt(r.gold)} قطعة ذهبية 💰`);
+    if (!flag("sold")) { setFlag("sold"); modal(`<h3>تهانينا أيها الصياد! 🎉</h3>لقد انتهيت من مهمة بيع الاسماك.<br>يمكنك شراء سفينة جديدة من المتجر.`); } });
 }
 
-// ===== shop =====
+// ═══════ Shop ═══════
 function renderShop() {
   const p = S.profile, t = TAB.shop;
   if (t === "ships" || t === "mine") {
     const list = t === "mine" ? CAT.ships.filter(s => S.owned_ships.includes(s.id)) : CAT.ships;
-    body("shop").innerHTML = `<div class="ribbon flat">مبنى السفن lvl ${p.shipyard_lv}</div>
+    body("shop").innerHTML = `<div class="ribbon flat">مبنى السفن lvl ${p.shipyard_lv} ⚓</div>
       <div class="grid3">${list.map(s => {
         const owned = S.owned_ships.includes(s.id), active = p.ship_id === s.id, ok = p.level >= s.min_level && p.shipyard_lv >= s.req_yard;
-        const btn = active ? `<button class="shopbtn" disabled>تستخدمها</button>` : owned ? `<button class="shopbtn" onclick="useShip(${s.id})">استخدم</button>`
+        const btn = active ? `<button class="shopbtn" disabled>✔ تستخدمها</button>` : owned ? `<button class="shopbtn" onclick="useShip(${s.id})">استخدم</button>`
           : `<button class="shopbtn" ${ok && p.gold >= s.price ? "" : "disabled"} onclick="buyShip(${s.id})">شراء</button>`;
-        return `<div><div class="shopcard ${owned ? "owned" : ""}" style="${!owned && !ok ? "opacity:.6" : ""}"><span class="i" onclick="shipInfo(${s.id})">i</span>
+        return `<div><div class="shopcard ${owned ? "owned" : ""}" style="${!owned && !ok ? "opacity:.5" : ""}"><span class="i" onclick="shipInfo(${s.id})">i</span>
           <img class="pic" src="assets/${s.image}" alt=""><div class="nm">${esc(s.name_ar)}</div>
-          ${owned ? `<div class="req" style="color:#2f7a25">✔ تملكها</div>` : `<div class="price"><img src="assets/gold_3.png" alt="">${fmt(s.price)}</div>
-          <div class="req">${p.level < s.min_level ? `مستوى ${s.min_level}` : p.shipyard_lv < s.req_yard ? `مبنى السفن ${s.req_yard}` : ""}</div>`}</div>${btn}</div>`; }).join("")}</div>
-      ${t === "ships" ? `<div style="height:10px"></div>${upgradeBox("shipyard")}` : ""}`;
+          ${owned ? `<div class="req" style="color:var(--green)">✔ تملكها</div>` : `<div class="price"><img src="assets/gold_3.png" alt="">${fmt(s.price)}</div>
+          <div class="req">${p.level < s.min_level ? `🔒 مستوى ${s.min_level}` : p.shipyard_lv < s.req_yard ? `🔒 مبنى ${s.req_yard}` : ""}</div>`}</div>${btn}</div>`; }).join("")}</div>
+      ${t === "ships" ? `<div style="height:12px"></div>${upgradeBox("shipyard")}` : ""}`;
   } else if (t === "crew") {
     body("shop").innerHTML = `<div class="card"><div class="icobox"><img src="assets/crew_3.png" alt=""></div><div class="info"><b>طاقم السفينة ${S.crew.length}/${p.crew_slots}</b><br>
-        سرعة الصيد +${p.crew_speed}% · سعة +${p.crew_cap}%<br><span class="muted">الأماكن تزيد مع ترقية مبنى السفن</span></div></div>
+        سرعة +${p.crew_speed}% · سعة +${p.crew_cap}%<br><span class="muted">الأماكن تزيد مع ترقية مبنى السفن</span></div></div>
       <div class="grid3">${CAT.crew.map(c => { const have = S.crew.includes(c.id), ok = p.level >= c.min_level, full = S.crew.length >= p.crew_slots;
-        return `<div><div class="shopcard ${have ? "owned" : ""}" style="${!have && !ok ? "opacity:.6" : ""}"><img class="pic crewimg" src="assets/${c.image}" alt="" style="height:52px;width:52px">
-          <div class="nm">${esc(c.name_ar)}</div><div class="req" style="color:#2a5a1f">سرعة +${c.speed_pct}% · سعة +${c.cap_pct}%</div>
-          ${have ? `<div class="req" style="color:#2f7a25">✔ في السفينة</div>` : `<div class="price"><img src="assets/gold_3.png" alt="">${fmt(c.price)}</div><div class="req">${ok ? "" : `مستوى ${c.min_level}`}</div>`}</div>
+        return `<div><div class="shopcard ${have ? "owned" : ""}" style="${!have && !ok ? "opacity:.5" : ""}"><img class="pic crewimg" src="assets/${c.image}" alt="" style="height:52px;width:52px">
+          <div class="nm">${esc(c.name_ar)}</div><div class="req" style="color:var(--green)">سرعة +${c.speed_pct}% · سعة +${c.cap_pct}%</div>
+          ${have ? `<div class="req" style="color:var(--green)">✔ في السفينة</div>` : `<div class="price"><img src="assets/gold_3.png" alt="">${fmt(c.price)}</div><div class="req">${ok ? "" : `🔒 مستوى ${c.min_level}`}</div>`}</div>
           ${have ? `<button class="shopbtn" onclick="fireCrew(${c.id})">صرف</button>` : `<button class="shopbtn" ${ok && !full && p.gold >= c.price ? "" : "disabled"} onclick="hireCrew(${c.id})">توظيف</button>`}</div>`; }).join("")}</div>`;
   } else {
     const shield = secsTo(p.shield_until);
-    body("shop").innerHTML = `<div class="card"><div class="icobox"><img src="assets/defend_1.png" alt=""></div><div class="info"><b>الدرع</b><br>
-        ${shield > 0 ? `🛡️ محمي لمدة <b data-count="${p.shield_until}" data-done="انتهى"></b>` : "غير محمي – قد يسرق الآخرون سمكك"}</div></div>
+    body("shop").innerHTML = `<div class="card"><div class="icobox"><img src="assets/defend_1.png" alt=""></div><div class="info"><b>الدرع 🛡️</b><br>
+        ${shield > 0 ? `🛡️ محمي لمدة <b data-count="${p.shield_until}" data-done="انتهى"></b>` : "⚠️ غير محمي – قد يسرق الآخرون سمكك"}</div></div>
       <div class="grid3">${[[1, 1], [4, 3], [8, 5]].map(([h, c]) => `<div><div class="shopcard"><img class="pic" src="assets/defend_1.png" alt="">
-        <div class="nm">${h} ${h === 1 ? "ساعة" : "ساعات"}</div><div class="price"><img src="assets/pearl_1.png" alt="">${c}</div></div><button class="shopbtn" onclick="buyShield(${h})">شراء</button></div>`).join("")}</div>`;
+        <div class="nm">${h} ${h === 1 ? "ساعة" : "ساعات"}</div><div class="price"><img src="assets/pearl_1.png" alt="">${c}</div></div><button class="shopbtn" onclick="buyShield(${h})">شراء 🛡️</button></div>`).join("")}</div>`;
   }
 }
-function shipInfo(id) { const s = ship(id); modal(`<h3>${esc(s.name_ar)}</h3>سعة الصيد: ${s.capacity}<br>سرعة الصيد: +${s.speed_pct}%<br>الحظ: +${s.luck}<br>المستوى المطلوب: ${s.min_level}<br>مبنى السفن المطلوب: ${s.req_yard}<br>السعر: ${fmt(s.price)} ذهب`); }
-async function buyShip(id) { const s = ship(id); if (!confirm(`هل بالتأكيد تريد شراء هذه السفينة؟\n${s.name_ar} – ${fmt(s.price)} ذهب`)) return; await act("buy_ship", { p_ship: id }, () => modal(`<h3>مبروك!</h3>اشتريت <b>${esc(s.name_ar)}</b> وصارت سفينتك الحالية ⛵<br><br>يا قبطان، يفرغ ذهبنا تقريبا بعد شرائنا السفينة الجديدة. هيا بنا نصيد مرة أخرى لحصول على أكثر من الذهب.`)); }
-async function useShip(id) { await act("set_ship", { p_ship: id }, () => toast("تم تغيير السفينة")); }
-async function hireCrew(id) { await act("hire_crew", { p_crew: id }, r => toast(`انضم ${r.crew} إلى طاقمك`)); }
-async function fireCrew(id) { if (confirm("صرف هذا البحار؟ لن تسترجع ثمنه.")) await act("fire_crew", { p_crew: id }); }
+function shipInfo(id) { const s = ship(id); modal(`<h3>${esc(s.name_ar)} ⛵</h3>سعة الصيد: ${s.capacity}<br>سرعة الصيد: +${s.speed_pct}%<br>الحظ: +${s.luck}<br>المستوى المطلوب: ${s.min_level}<br>مبنى السفن المطلوب: ${s.req_yard}<br>السعر: ${fmt(s.price)} ذهب`); }
+async function buyShip(id) { const s = ship(id); if (!confirm(`شراء ${s.name_ar}؟\n${fmt(s.price)} ذهب`)) return; await act("buy_ship", { p_ship: id }, () => modal(`<h3>مبروك! 🎉</h3>اشتريت <b>${esc(s.name_ar)}</b> وصارت سفينتك الحالية ⛵<br><br>يا قبطان، هيا بنا نصيد مرة أخرى لنحصل على المزيد من الذهب.`)); }
+async function useShip(id) { await act("set_ship", { p_ship: id }, () => toast("تم تغيير السفينة ⛵")); }
+async function hireCrew(id) { await act("hire_crew", { p_crew: id }, r => toast(`انضم ${r.crew} إلى طاقمك 👤`)); }
+async function fireCrew(id) { if (confirm("صرف هذا البحار؟")) await act("fire_crew", { p_crew: id }); }
 async function buyShield(h) { if (confirm(`شراء درع لمدة ${h} ساعة؟`)) await act("buy_shield", { p_hours: h }, () => toast("🛡️ تم تفعيل الدرع")); }
 
-// ===== daily =====
+// ═══════ Daily ═══════
 async function renderDaily() {
   const p = S.profile;
   if (TAB.daily === "login") {
     const today = p.checkin_ready ? (p.checkin_streak % 7) + 1 : p.checkin_streak;
     const gold = d => fmt(150 * d * (1 + Math.floor(p.level / 3)));
     const done = d => d < today || (d === today && !p.checkin_ready);
-    body("daily").innerHTML = `<div class="ribbon flat">تسجيل الدخول اليومي</div><div class="daygrid">
-      ${[1, 2, 3, 4, 5, 6].map(d => `<div class="day"><small>Day ${d}</small><div class="daybox ${done(d) ? "done" : ""} ${d === today && p.checkin_ready ? "today" : ""}"><img src="assets/gold_3.png" alt="">X ${gold(d)}</div></div>`).join("")}</div>
-      <div class="day" style="margin-top:12px"><small>Day 7</small><div class="daybox ${done(7) ? "done" : ""} ${today === 7 && p.checkin_ready ? "today" : ""}" style="height:92px;flex-direction:row;gap:14px;font-size:20px">
-        <img src="assets/pearl_1.png" alt="" style="width:48px;height:48px"><span>لؤلؤ X 5<br><small style="font-size:12px">+ ${gold(7)} ذهب</small></span></div></div>
-      <button class="btn wood" style="display:block;margin:16px auto 0;padding:10px 44px;font-size:17px" ${p.checkin_ready ? "" : "disabled"} onclick="checkin()">${p.checkin_ready ? "تحصيل" : "عُد غداً"}</button>`;
+    body("daily").innerHTML = `<div class="ribbon flat">تسجيل الدخول اليومي 📅</div><div class="daygrid">
+      ${[1, 2, 3, 4, 5, 6].map(d => `<div class="day"><small>اليوم ${d}</small><div class="daybox ${done(d) ? "done" : ""} ${d === today && p.checkin_ready ? "today" : ""}"><img src="assets/gold_3.png" alt="">× ${gold(d)}</div></div>`).join("")}</div>
+      <div class="day" style="margin-top:14px"><small>اليوم 7</small><div class="daybox ${done(7) ? "done" : ""} ${today === 7 && p.checkin_ready ? "today" : ""}" style="height:92px;flex-direction:row;gap:14px;font-size:20px">
+        <img src="assets/pearl_1.png" alt="" style="width:48px;height:48px"><span>لؤلؤ × 5<br><small style="font-size:12px">+ ${gold(7)} ذهب</small></span></div></div>
+      <button class="btn wood" style="display:block;margin:18px auto 0;padding:12px 48px;font-size:17px" ${p.checkin_ready ? "" : "disabled"} onclick="checkin()">${p.checkin_ready ? "تحصيل 🎁" : "عُد غداً"}</button>`;
     return;
   }
-  body("daily").innerHTML = `<div id="missionList">...</div>`;
+  body("daily").innerHTML = `<div id="missionList"><div class="muted" style="text-align:center;padding:40px">جاري التحميل...</div></div>`;
   try {
     const ms = await rpc("get_missions");
     $("missionList").innerHTML = ms.map(m => { const ok = m.progress >= m.target;
       const rw = [m.gold ? `${fmt(m.gold)} ذهب` : "", m.pearls ? `${m.pearls} لؤلؤة` : ""].filter(Boolean).join(" + ");
-      return `<div class="card mission"><div class="icobox" style="background:#7a4f2a"><img src="assets/mission.png" alt=""></div><div class="info"><b>${esc(m.name)}</b>
+      return `<div class="card mission"><div class="icobox" style="background:rgba(180,130,50,.2)"><img src="assets/mission.png" alt=""></div><div class="info"><b>${esc(m.name)}</b>
         <div class="bar"><i style="width:${m.progress / m.target * 100}%"></i><span>${m.progress}/${m.target}</span></div><span style="font-size:12px">الجائزة: ${rw}</span></div>
-        <button class="btn ${m.claimed ? "gray" : ok ? "" : "wood"} sm" ${ok && !m.claimed ? "" : "disabled"} onclick="claimMission('${m.key}')">${m.claimed ? "تم" : "تحصيل"}</button></div>`; }).join("");
+        <button class="btn ${m.claimed ? "gray" : ok ? "" : "wood"} sm" ${ok && !m.claimed ? "" : "disabled"} onclick="claimMission('${m.key}')">${m.claimed ? "✔ تم" : "تحصيل"}</button></div>`; }).join("");
   } catch (e) { $("missionList").textContent = errMsg(e); }
 }
-async function checkin() { await act("claim_checkin", {}, r => modal(`<h3>الهدية اليومية</h3>اليوم ${r.day}: حصلت على <b class="gold-txt">${fmt(r.gold)}</b> ذهب و<b>${r.pearls}</b> لؤلؤة 🎁`, "npc2.png")); }
-async function claimMission(k) { await act("claim_mission", { p_key: k }, r => toast(`مكافئة المهمة: ${fmt(r.gold)} ذهب${r.pearls ? ` و${r.pearls} لؤلؤة` : ""}`)); }
+async function checkin() { await act("claim_checkin", {}, r => modal(`<h3>الهدية اليومية 🎁</h3>اليوم ${r.day}: حصلت على <b class="gold-txt">${fmt(r.gold)}</b> ذهب و<b>${r.pearls}</b> لؤلؤة`, "npc2.png")); }
+async function claimMission(k) { await act("claim_mission", { p_key: k }, r => toast(`مكافئة المهمة: ${fmt(r.gold)} ذهب${r.pearls ? ` و${r.pearls} لؤلؤة` : ""} 🏆`)); }
 
-// ===== events =====
+// ═══════ Events ═══════
 async function renderEvents() {
   const t = TAB.events, p = S.profile;
   if (t === "monster") {
-    body("events").innerHTML = "...";
+    body("events").innerHTML = '<div class="muted" style="text-align:center;padding:40px">جاري التحميل...</div>';
     try {
       const m = await rpc("get_monster"); if (!m) { body("events").textContent = "لا يوجد وحش حالياً"; return; }
       const cd = secsTo(m.next_hit), list = m.top.map(x => ({ nickname: x.nickname, v: x.dmg }));
-      body("events").innerHTML = `<div class="ribbon flat">فعالية وحش العالم</div>
+      body("events").innerHTML = `<div class="ribbon flat">فعالية وحش العالم 🐙</div>
         <div class="card col" style="text-align:center"><b class="num" style="font-size:22px">${esc(m.name)} – المستوى ${m.level}</b>
-          <img src="assets/${esc(m.image)}" alt="" style="height:130px;object-fit:contain;margin:6px auto;animation:bob 3s ease-in-out infinite">
+          <img src="assets/${esc(m.image)}" alt="" style="height:130px;object-fit:contain;margin:8px auto;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))">
           <div class="bar hp"><i style="width:${m.hp / m.max_hp * 100}%"></i><span>${fmt(m.hp)}/${fmt(m.max_hp)}</span></div>
           <div class="muted">ضررك ${fmt(m.my_dmg)} · قوتك ${fmt(p.power)}</div>
-          <button class="btn red" style="margin-top:8px" ${cd > 0 ? "disabled" : ""} onclick="hitMonster()">${cd > 0 ? `هجوم بعد <span data-count="${m.next_hit}" data-done="الآن"></span>` : "هاجم الوحش ⚔️"}</button></div>
+          <button class="btn red" style="margin-top:10px" ${cd > 0 ? "disabled" : ""} onclick="hitMonster()">${cd > 0 ? `هجوم بعد <span data-count="${m.next_hit}" data-done="الآن"></span>` : "هاجم الوحش ⚔️"}</button></div>
         ${list.length ? podium(list, r => fmt(r.v), "attack.png") + rankRows(list, r => fmt(r.v), "attack.png", p.nickname) : `<p class="muted" style="text-align:center">لم يهاجمه أحد بعد</p>`}
         <div class="card" style="font-size:12.5px;line-height:1.8">مسابقة جماعية يتم احتساب النقاط فيها حسب الضرر. كل الصيادين يهاجمون نفس الوحش، وعند قتله يحصل الجميع على ذهب ولؤلؤ ويظهر وحش أقوى.</div>`;
       if (cd > 0) setTimeout(() => { if (!$("p-events").classList.contains("hidden") && TAB.events === "monster") renderEvents(); }, cd * 1000 + 300);
@@ -677,12 +663,12 @@ async function renderEvents() {
   }
   if (t === "arena") { renderArenaTab(body("events")); return; }
   const by = TAB.rankBy || "gold";
-  body("events").innerHTML = `<div class="row" style="flex-wrap:wrap;gap:5px;margin-bottom:6px">${[["gold","الأغنى"],["hamours","الهامور"],["level","المستوى"],["arena","الحلبة"],["tribes","القبائل"]].map(([k, n]) =>
-    `<button class="btn ${by === k ? "red" : "wood"} sm" onclick="TAB.rankBy='${k}';renderEvents()">${n}</button>`).join("")}</div><div id="rankList">...</div>`;
+  body("events").innerHTML = `<div class="row" style="flex-wrap:wrap;gap:5px;margin-bottom:8px">${[["gold","الأغنى 💰"],["hamours","الهامور 🐟"],["level","المستوى ⭐"],["arena","الحلبة ⚔️"],["tribes","القبائل 🏴"]].map(([k, n]) =>
+    `<button class="btn ${by === k ? "red" : "wood"} sm" onclick="TAB.rankBy='${k}';renderEvents()">${n}</button>`).join("")}</div><div id="rankList"><div class="muted" style="text-align:center;padding:40px">جاري التحميل...</div></div>`;
   try {
     if (by === "tribes") {
       const list = (await rpc("tribe_list")).map(x => ({ name: x.name, v: x.power, avatar: "assets/tribe.png", sub: `القائد ${esc(x.leader)} · ${x.members} عضو` }));
-      $("rankList").innerHTML = `<div class="sec" style="text-align:center">أفضل القبائل</div>` + (list.length ? podium(list, r => fmt(r.v), "staricon_1.png") + rankRows(list, r => fmt(r.v), "staricon_1.png", p.tribe_name) : `<p class="muted">لا توجد قبائل بعد</p>`);
+      $("rankList").innerHTML = `<div class="sec" style="text-align:center">أفضل القبائل 🏆</div>` + (list.length ? podium(list, r => fmt(r.v), "staricon_1.png") + rankRows(list, r => fmt(r.v), "staricon_1.png", p.tribe_name) : `<p class="muted">لا توجد قبائل بعد</p>`);
       return;
     }
     const raw = await rpc("leaderboard", { p_by: by });
@@ -700,11 +686,11 @@ async function hitMonster() {
   });
 }
 
-// ===== pet & arena =====
+// ═══════ Pet & Arena ═══════
 function renderArenaTab(el) {
   const p = S.profile;
-  if (p.pet_stage !== 2) { el.innerHTML = `<div class="card col" style="text-align:center"><img src="assets/pet_egg.png" alt="" style="width:80px;margin:0 auto"><b>تحتاج تنيناً للدخول إلى الحلبة</b><button class="btn" onclick="openPanel('pet')">إلى التنين</button></div>`; return; }
-  el.innerHTML = `<div class="ribbon flat">الحلبات</div><div class="card col" style="text-align:center">
+  if (p.pet_stage !== 2) { el.innerHTML = `<div class="card col" style="text-align:center"><img src="assets/pet_egg.png" alt="" style="width:80px;margin:0 auto"><b>تحتاج تنيناً للدخول إلى الحلبة</b><button class="btn" onclick="openPanel('pet')">إلى التنين 🐉</button></div>`; return; }
+  el.innerHTML = `<div class="ribbon flat">حلبة التنانين 🐉</div><div class="card col" style="text-align:center">
      <div class="pet" style="background-image:url(assets/pet_${p.pet_type}.png);margin:0 auto"></div>
      <b>${PET_NAMES[p.pet_type]} – المستوى ${p.pet_level}</b><div class="muted">قوة التنين ${fmt(p.pet_power)}</div>
      <div class="row" style="margin:8px 0"><div class="score" style="justify-content:center"><img src="assets/attack.png" alt="">${fmt(p.arena_points)}</div><div class="muted">معارك اليوم ${p.arena_left}/5</div></div>
@@ -713,48 +699,48 @@ function renderArenaTab(el) {
 function renderPet() {
   const p = S.profile; let h = "";
   if (p.pet_stage === 0) {
-    h = `<div class="card col" style="text-align:center"><img src="assets/pet_egg.png" alt="" style="width:100px;margin:0 auto"><b>بيضة التنين</b>
+    h = `<div class="card col" style="text-align:center"><img src="assets/pet_egg.png" alt="" style="width:100px;margin:0 auto;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4))"><b>بيضة التنين 🥚</b>
       <p>أيها القبطان: لقد حصلنا على بيضة التنين من المحيط، ولكن تحتاج إلى بعض الوقت لتفقس.</p>
-      <button class="btn" onclick="getEgg()">${p.level >= 3 ? "احصل على البيضة مجاناً" : "مجانية في المستوى 3 (أو 10 لؤلؤات)"}</button></div>`;
+      <button class="btn" onclick="getEgg()">${p.level >= 3 ? "احصل على البيضة مجاناً 🐉" : "مجانية في المستوى 3 (أو 10 لؤلؤات)"}</button></div>`;
   } else if (p.pet_stage === 1) {
     h = `<div class="card col" style="text-align:center"><img src="assets/pet_egg.png" alt="" style="width:100px;margin:0 auto;animation:bob 1s ease-in-out infinite">
-      <b>البيضة تفقس...</b><div class="num gold-txt" style="font-size:30px" data-count="${p.egg_until}" data-done="فقست!"></div></div>`;
+      <b>البيضة تفقس... 🥚</b><div class="num gold-txt" style="font-size:30px" data-count="${p.egg_until}" data-done="فقست! 🐉"></div></div>`;
   } else {
     const pct = Math.min(100, p.pet_exp / p.pet_need * 100);
     const fishOpts = S.warehouse.map(w => `<option value="${w.fish_id}">${esc(w.name)} (${fmt(w.qty)}) · خبرة ${w.base_price}</option>`).join("");
-    h = `<div style="text-align:center;background:linear-gradient(#3a3f6a,#2a2d4a);border-radius:14px;padding:14px;margin-bottom:10px;color:#fff">
+    h = `<div style="text-align:center;background:linear-gradient(135deg,rgba(60,30,120,.4),rgba(30,15,80,.5));border-radius:16px;padding:16px;margin-bottom:12px;border:1px solid rgba(138,79,214,.3)">
         <div class="pet" style="background-image:url(assets/pet_${p.pet_type}.png);margin:0 auto"></div>
         <div class="num" style="font-size:24px">${PET_NAMES[p.pet_type]}</div>
-        <div class="row" style="max-width:300px;margin:6px auto"><span class="lvbadge" style="flex:none">lvl ${p.pet_level}</span><div class="bar ex" style="flex:1"><i style="width:${pct}%"></i><span>${fmt(p.pet_exp)}/${fmt(p.pet_need)}</span></div></div>
-        <div class="row" style="margin-top:10px"><button class="btn red sm" onclick="openPanel('events','arena')">الحلبات</button><button class="btn cyan sm" onclick="$('feedBox').scrollIntoView({behavior:'smooth'})">تدريب</button></div></div>
-      <div class="card col" style="background:#22243a;border-color:#3a3f6a;color:#fff"><div class="row"><span>⚔️ القوة: <b>${fmt(p.pet_power)}</b></span><span>🐉 المستوى: <b>${p.pet_level}</b></span></div>
-        <span style="color:#cfd3f5;font-size:12px">التنين يزيد قوة الهجوم والدفاع لسفنك</span></div>
-      <div class="card col" id="feedBox"><b>تدريب: أطعم التنين بالسمك</b><div class="row" style="margin-top:6px">
-        ${fishOpts ? `<select id="feedFish" style="flex:2">${fishOpts}</select><input class="inp" id="feedQty" type="number" min="1" value="10"><button class="btn" onclick="feed()">أطعم</button>` : `<span class="muted">لا يوجد لديك سمك حالياً</span>`}</div></div>`;
+        <div class="row" style="max-width:300px;margin:8px auto"><span class="lvbadge" style="flex:none">lvl ${p.pet_level}</span><div class="bar ex" style="flex:1"><i style="width:${pct}%"></i><span>${fmt(p.pet_exp)}/${fmt(p.pet_need)}</span></div></div>
+        <div class="row" style="margin-top:12px"><button class="btn red sm" onclick="openPanel('events','arena')">الحلبات ⚔️</button><button class="btn cyan sm" onclick="$('feedBox').scrollIntoView({behavior:'smooth'})">تدريب 🍖</button></div></div>
+      <div class="card col"><div class="row"><span>⚔️ القوة: <b>${fmt(p.pet_power)}</b></span><span>🐉 المستوى: <b>${p.pet_level}</b></span></div>
+        <span class="muted">التنين يزيد قوة الهجوم والدفاع لسفنك</span></div>
+      <div class="card col" id="feedBox"><b>تدريب: أطعم التنين بالسمك 🍖</b><div class="row" style="margin-top:8px">
+        ${fishOpts ? `<select id="feedFish" style="flex:2">${fishOpts}</select><input class="inp" id="feedQty" type="number" min="1" value="10" style="width:70px;flex:none"><button class="btn" onclick="feed()">أطعم</button>` : `<span class="muted">لا يوجد لديك سمك حالياً</span>`}</div></div>`;
   }
   body("pet").innerHTML = h;
 }
-async function getEgg() { await act("get_egg", {}, () => modal("<h3>بيضة التنين</h3>حصلنا على بيضة التنين! ستفقس بعد 15 دقيقة.", "npc2.png")); }
-async function feed() { await act("feed_pet", { p_fish: +$("feedFish").value, p_qty: +$("feedQty").value }, r => r.levels_up ? modal(`<h3>كبر التنين!</h3>وصل تنينك إلى المستوى <b>${r.level}</b> 🐉`) : toast(`التنين حصل على ${fmt(r.exp)} خبرة`)); }
-async function arena() { await act("arena_fight", {}, r => modal(r.win ? `<h3>فوز في الحلبة! 🏆</h3>هزمت ${PET_NAMES[r.opponent_pet] || "تنين"} ${esc(r.opponent)} (مستوى ${r.opponent_level})<br>+${r.points} نقطة و${fmt(r.gold)} ذهب` : `<h3>خسارة في الحلبة</h3>تغلب عليك تنين ${esc(r.opponent)} (مستوى ${r.opponent_level}). درّب تنينك وحاول مجدداً. ${r.points} نقاط`)); }
+async function getEgg() { await act("get_egg", {}, () => modal("<h3>بيضة التنين 🥚</h3>حصلنا على بيضة التنين! ستفقس بعد 15 دقيقة.", "npc2.png")); }
+async function feed() { await act("feed_pet", { p_fish: +$("feedFish").value, p_qty: +$("feedQty").value }, r => r.levels_up ? modal(`<h3>كبر التنين! 🐉</h3>وصل تنينك إلى المستوى <b>${r.level}</b>`) : toast(`التنين حصل على ${fmt(r.exp)} خبرة ⬆`)); }
+async function arena() { await act("arena_fight", {}, r => modal(r.win ? `<h3>فوز في الحلبة! 🏆</h3>هزمت ${PET_NAMES[r.opponent_pet] || "تنين"} ${esc(r.opponent)} (مستوى ${r.opponent_level})<br>+${r.points} نقطة و${fmt(r.gold)} ذهب` : `<h3>خسارة في الحلبة 😔</h3>تغلب عليك تنين ${esc(r.opponent)} (مستوى ${r.opponent_level}). درّب تنينك وحاول مجدداً. ${r.points} نقاط`)); }
 
-// ===== war (mail) =====
+// ═══════ War ═══════
 async function renderWar() {
   const p = S.profile, t = TAB.war;
   if (t === "targets") {
     body("war").innerHTML = `<div class="card"><div class="icobox"><img src="assets/attack.png" alt=""></div><div class="info"><b>قوتك ${fmt(p.power)}</b> · الدفاع ${fmt(p.defense)}<br>فرص الهجوم اليوم ${p.attacks_left}/5</div>
-        <button class="btn sm" onclick="renderWar()">تحديث</button></div>
-      ${p.shipyard_lv < 3 ? `<div class="card">🔒 يمكنك الهجوم عندما يكون لديك حوض السفن الخاص بك أعلى من المستوى الثالث (الحالي ${p.shipyard_lv}).</div>` : ""}<div id="targets">...</div>`;
+        <button class="btn sm" onclick="renderWar()">تحديث 🔄</button></div>
+      ${p.shipyard_lv < 3 ? `<div class="card">🔒 يمكنك الهجوم من المستوى الثالث لحوض السفن (الحالي ${p.shipyard_lv}).</div>` : ""}<div id="targets"><div class="muted" style="text-align:center;padding:40px">جاري البحث عن أهداف...</div></div>`;
     try {
       const ts = await rpc("attack_targets");
-      $("targets").innerHTML = ts.length ? ts.map(x => `<div class="rowc" style="${x.shielded ? "opacity:.55" : ""}"><span class="av" style="background-image:url(${avatarOf(x.nickname)})"></span>
-         <span class="nm">${esc(x.nickname)}<small>مستوى ${x.level} · الدفاع ${fmt(x.defense)} ${x.shielded ? "· 🛡️ محمي" : ""}</small></span>
-         <button class="btn red sm" ${x.shielded || p.shipyard_lv < 3 || !p.attacks_left ? "disabled" : ""} onclick="attackPlayer('${jsq(x.nickname)}')">هجوم</button></div>`).join("")
-        : `<p class="muted" style="text-align:center">لا يوجد صيادون قريبون من مستواك حالياً</p>`;
+      $("targets").innerHTML = ts.length ? ts.map(x => `<div class="rowc" style="${x.shielded ? "opacity:.45" : ""}"><span class="av" style="background-image:url(${avatarOf(x.nickname)})"></span>
+         <span class="nm">${esc(x.nickname)}<small>مستوى ${x.level} · الدفاع ${fmt(x.defense)} ${x.shielded ? "· 🛡️" : ""}</small></span>
+         <button class="btn red sm" ${x.shielded || p.shipyard_lv < 3 || !p.attacks_left ? "disabled" : ""} onclick="attackPlayer('${jsq(x.nickname)}')">هجوم ⚔️</button></div>`).join("")
+        : `<p class="muted" style="text-align:center">لا يوجد صيادون قريبون حالياً</p>`;
     } catch (e) { $("targets").textContent = errMsg(e); }
     return;
   }
-  body("war").innerHTML = `<div class="warlog" id="warLog">...</div>`;
+  body("war").innerHTML = `<div class="warlog" id="warLog"><div class="muted" style="text-align:center;padding:40px">جاري التحميل...</div></div>`;
   try {
     const log = (await rpc("attack_log")).filter(l => t === "mine" ? l.mine : !l.mine);
     $("warLog").innerHTML = log.length ? log.map(l => {
@@ -762,37 +748,37 @@ async function renderWar() {
       const line = l.mine ? (l.win ? `هاجمت ${esc(l.other)} وسرقت ${st || "لا شيء"}${l.pearls ? " و" + l.pearls + " لؤلؤة" : ""}` : `هاجمت ${esc(l.other)} وفشلت`)
                           : (l.win ? `هاجمك ${esc(l.other)} وسرق ${st || "لا شيء"}${l.pearls ? " و" + l.pearls + " لؤلؤة" : ""}` : `صددت هجوم ${esc(l.other)} 🛡️`);
       return `<div class="when">🕒 ${stamp(l.created_at)}</div><div class="card"><span class="icobox" style="width:54px;height:54px"><img src="assets/${l.win ? "attack.png" : "defend_1.png"}" alt=""></span>
-        <div class="info"><b>${esc(l.other)}</b><br>${line}</div>${!l.mine ? `<button class="btn sm" onclick="setTab('war','targets')">رد الهجوم</button>` : ""}</div>`; }).join("")
+        <div class="info"><b>${esc(l.other)}</b><br>${line}</div>${!l.mine ? `<button class="btn sm" onclick="setTab('war','targets')">رد الهجوم ⚔️</button>` : ""}</div>`; }).join("")
       : `<p class="muted" style="text-align:center;margin-top:40px">${t === "mine" ? "لم تهاجم أحداً بعد" : "لم يهاجمك أحد"}</p>`;
   } catch (e) { $("warLog").textContent = errMsg(e); }
 }
 async function attackPlayer(nick) {
   if (!confirm(`مهاجمة ${nick} وسرقة سمكه؟`)) return;
   await act("attack_player", { p_nick: nick }, r => { const st = r.stolen.map(s => `${esc(s.name)} ×${fmt(s.qty)}`).join("، ");
-    modal(r.win ? `<h3>انتصار! ⚔️</h3>هاجمت ${esc(r.target)} (فرصة الفوز ${r.chance}%) وسرقت: ${st || "لا شيء"}${r.pearls ? `<br>ولؤلؤة 💎` : ""}` : `<h3>فشل الهجوم</h3>دافع ${esc(r.target)} عن ميناءه (فرصة الفوز كانت ${r.chance}%). طوّر سفينتك وطاقمك وحاول مرة أخرى.`); });
+    modal(r.win ? `<h3>انتصار! ⚔️</h3>هاجمت ${esc(r.target)} (فرصة الفوز ${r.chance}%) وسرقت: ${st || "لا شيء"}${r.pearls ? `<br>ولؤلؤة 💎` : ""}` : `<h3>فشل الهجوم 😔</h3>دافع ${esc(r.target)} عن ميناءه (فرصة الفوز كانت ${r.chance}%). طوّر سفينتك وطاقمك وحاول مرة أخرى.`); });
 }
 
-// ===== tribe =====
+// ═══════ Tribe ═══════
 async function renderTribe() {
   const p = S.profile;
   if (!p.tribe_id) {
-    body("tribe").innerHTML = `<div class="card col"><b>أيها القبطان: الآن يمكنك إنشاء قبيلتك الخاصة أو الإشتراك بقبائل الآخرين</b>
-        <div class="row" style="margin-top:8px"><input class="inp" id="tribeName" placeholder="اسم القبيلة" style="flex:2"><button class="btn cyan" onclick="createTribe()">إنشاء</button></div>
+    body("tribe").innerHTML = `<div class="card col"><b>أيها القبطان: الآن يمكنك إنشاء قبيلتك الخاصة أو الإشتراك بقبائل الآخرين ⚔️</b>
+        <div class="row" style="margin-top:8px"><input class="inp" id="tribeName" placeholder="اسم القبيلة" style="flex:2"><button class="btn cyan" onclick="createTribe()">إنشاء 🏴</button></div>
         <span class="muted">من المستوى 5 · 5000 ذهب</span></div>
-      <div class="row"><input class="inp" id="tribeSearch" placeholder="بحث عن قبيلة" style="flex:3"><button class="btn sm" onclick="loadTribes()">بحث</button></div>
-      <div id="tribeList" style="margin-top:12px;background:linear-gradient(#3fb7b0,#2a9a95);border-radius:14px;padding:14px;min-height:220px">...</div>`;
+      <div class="row"><input class="inp" id="tribeSearch" placeholder="بحث عن قبيلة 🔍" style="flex:3"><button class="btn sm" onclick="loadTribes()">بحث</button></div>
+      <div id="tribeList" style="margin-top:12px;background:linear-gradient(135deg,rgba(18,86,160,.4),rgba(10,50,100,.4));border:1px solid rgba(255,255,255,.1);border-radius:var(--radius);padding:14px;min-height:220px"><div class="muted" style="text-align:center;padding:40px">جاري التحميل...</div></div>`;
     loadTribes(); return;
   }
   const tab = TAB.tribe || "info";
-  body("tribe").innerHTML = `<div id="tribeHead">...</div><div class="row" style="margin:8px 0;flex-wrap:wrap">
-      ${[["info","الأعضاء"],["chat","الدردشة"]].map(([k, n]) => `<button class="btn ${tab === k ? "" : "cyan"} sm" onclick="TAB.tribe='${k}';renderTribe()">${n}</button>`).join("")}
-      <button class="btn cyan sm" onclick="openPanel('events','monster')">الوحوش</button><button class="btn red sm" onclick="leaveTribe()">مغادرة</button></div><div id="tribeBody"></div>`;
+  body("tribe").innerHTML = `<div id="tribeHead"><div class="muted" style="text-align:center;padding:20px">جاري التحميل...</div></div><div class="row" style="margin:8px 0;flex-wrap:wrap">
+      ${[["info","الأعضاء 👥"],["chat","الدردشة 💬"]].map(([k, n]) => `<button class="btn ${tab === k ? "" : "cyan"} sm" onclick="TAB.tribe='${k}';renderTribe()">${n}</button>`).join("")}
+      <button class="btn cyan sm" onclick="openPanel('events','monster')">الوحوش 🐙</button><button class="btn red sm" onclick="leaveTribe()">مغادرة</button></div><div id="tribeBody"></div>`;
   try {
     const t = await rpc("tribe_info");
-    $("tribeHead").innerHTML = `<div class="card" style="align-items:flex-start"><div style="width:84px;height:100px;background:linear-gradient(#7b5ad6,#4b2fa6);clip-path:polygon(0 0,100% 0,100% 85%,50% 100%,0 85%);display:flex;align-items:center;justify-content:center;flex:none">
-        <span class="lvbadge" style="background:linear-gradient(#ffb04a,#d06a10);color:#fff;border-color:#ffd9a0;min-width:44px;height:44px;font-size:22px">${t.members.length}</span></div>
-        <div class="info"><b style="font-size:18px">${esc(t.name)}</b><br>القائد: ${esc(t.leader)}<br>👥 ${t.members.length}/30<br>${esc(t.notice) || '<span class="muted">لا يوجد إعلان</span>'}</div></div>
-      ${t.is_leader ? `<div class="row"><input class="inp" id="tribeNotice" maxlength="200" placeholder="إعلان القبيلة" style="flex:3"><button class="btn sm" onclick="setNotice()">حفظ</button></div>` : ""}`;
+    $("tribeHead").innerHTML = `<div class="card" style="align-items:flex-start"><div style="width:84px;height:100px;background:linear-gradient(135deg,rgba(138,79,214,.4),rgba(80,40,160,.4));clip-path:polygon(0 0,100% 0,100% 85%,50% 100%,0 85%);display:flex;align-items:center;justify-content:center;flex:none;border-radius:8px">
+        <span class="lvbadge" style="min-width:44px;height:44px;font-size:22px">${t.members.length}</span></div>
+        <div class="info"><b style="font-size:18px">${esc(t.name)} ⚔️</b><br>القائد: ${esc(t.leader)} 👑<br>👥 ${t.members.length}/30<br>${esc(t.notice) || '<span class="muted">لا يوجد إعلان</span>'}</div></div>
+      ${t.is_leader ? `<div class="row"><input class="inp" id="tribeNotice" maxlength="200" placeholder="إعلان القبيلة 📢" style="flex:3"><button class="btn sm" onclick="setNotice()">حفظ</button></div>` : ""}`;
     if (tab === "chat") { chatUI("tribeBody", "tribe"); return; }
     $("tribeBody").innerHTML = t.members.map(m => `<div class="rowc ${m.nickname === p.nickname ? "me" : ""}"><span class="av" style="background-image:url(${avatarOf(m.nickname)})"></span>
        <span class="nm">${esc(m.nickname)} ${m.leader ? "👑" : ""}<small>مستوى ${m.level}</small></span><span class="score"><img src="assets/gold_3.png" alt="">${fmt(m.gold)}</span></div>`).join("");
@@ -800,31 +786,31 @@ async function renderTribe() {
 }
 async function loadTribes() {
   try { const q = $("tribeSearch") && $("tribeSearch").value.trim(); const list = await rpc("tribe_list", q ? { p_search: q } : {});
-    $("tribeList").innerHTML = list.length ? list.map(t => `<div style="text-align:center;margin:10px 0"><img src="assets/ship_new_5_1.png" alt="" style="width:90px"><br>
-      <b style="text-shadow:0 1px 2px #000">${esc(t.name)}</b> <span style="font-size:12px">(${t.members}/30)</span><br>
-      <button class="btn sm" ${t.members >= 30 ? "disabled" : ""} onclick="joinTribe(${t.id})">انضمام</button></div>`).join("")
-      : `<p style="text-align:center">لا توجد قبائل بعد. أنشئ أول قبيلة!</p>`;
+    $("tribeList").innerHTML = list.length ? list.map(t => `<div style="text-align:center;margin:12px 0"><img src="assets/ship_new_5_1.png" alt="" style="width:90px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))"><br>
+      <b>${esc(t.name)}</b> <span style="font-size:12px;opacity:.6">(${t.members}/30)</span><br>
+      <button class="btn sm" ${t.members >= 30 ? "disabled" : ""} onclick="joinTribe(${t.id})">انضمام ⚔️</button></div>`).join("")
+      : `<p style="text-align:center;opacity:.5">لا توجد قبائل بعد. أنشئ أول قبيلة! 🏴</p>`;
   } catch (e) { $("tribeList").textContent = errMsg(e); }
 }
-async function createTribe() { await act("create_tribe", { p_name: $("tribeName").value }, r => modal(`<h3>قبيلة جديدة!</h3>أنشأت قبيلة <b>${esc(r.name)}</b>. ادعُ أصدقاءك للانضمام.`)); }
-async function joinTribe(id) { await act("join_tribe", { p_tribe: id }, () => toast("انضممت إلى القبيلة")); }
+async function createTribe() { await act("create_tribe", { p_name: $("tribeName").value }, r => modal(`<h3>قبيلة جديدة! 🏴</h3>أنشأت قبيلة <b>${esc(r.name)}</b>. ادعُ أصدقاءك للانضمام.`)); }
+async function joinTribe(id) { await act("join_tribe", { p_tribe: id }, () => toast("انضممت إلى القبيلة ⚔️")); }
 async function leaveTribe() { if (confirm("مغادرة القبيلة؟")) await act("leave_tribe", {}, () => toast("غادرت القبيلة")); }
-async function setNotice() { await act("set_tribe_notice", { p_text: $("tribeNotice").value }, () => toast("تم حفظ الإعلان")); }
+async function setNotice() { await act("set_tribe_notice", { p_text: $("tribeNotice").value }, () => toast("تم حفظ الإعلان ✅")); }
 
-// ===== chat =====
+// ═══════ Chat ═══════
 function renderChat() { chatUI("chatBody", "world"); }
 function chatUI(containerId, kind) {
   chatKind = kind; lastChatId = 0;
-  $(containerId).innerHTML = `<div class="chatbox" id="chatBox"><div class="muted">...</div></div>
-    <div class="row" style="margin-top:8px"><input class="inp" id="chatInput" maxlength="200" placeholder="اكتب رسالة" style="flex:3" onkeydown="if(event.key==='Enter')sendChat()"><button class="btn" onclick="sendChat()">إرسال</button></div>
-    <p class="muted">الرسائل يراها ${kind === "world" ? "كل الصيادين" : "أعضاء قبيلتك فقط"}.</p>`;
+  $(containerId).innerHTML = `<div class="chatbox" id="chatBox"><div class="muted" style="text-align:center;padding:20px">جاري تحميل الرسائل...</div></div>
+    <div class="row" style="margin-top:8px"><input class="inp" id="chatInput" maxlength="200" placeholder="اكتب رسالة 💬" style="flex:3" onkeydown="if(event.key==='Enter')sendChat()"><button class="btn" onclick="sendChat()">إرسال</button></div>
+    <p class="muted">الرسائل يراها ${kind === "world" ? "كل الصيادين 🌍" : "أعضاء قبيلتك فقط 🏴"}.</p>`;
   loadChat(true); clearInterval(chatTimer); chatTimer = setInterval(() => loadChat(false), 4000);
 }
 async function loadChat(first) {
   const box = $("chatBox"); if (!box) { clearInterval(chatTimer); return; }
   try {
     const msgs = await rpc("get_chat", { p_kind: chatKind, p_after: lastChatId });
-    if (first) box.innerHTML = msgs.length ? "" : `<div class="muted">لا توجد رسائل بعد. كن أول من يكتب!</div>`;
+    if (first) box.innerHTML = msgs.length ? "" : `<div class="muted" style="text-align:center;padding:20px">لا توجد رسائل بعد. كن أول من يكتب! 💬</div>`;
     if (msgs.length && box.querySelector(".muted")) box.innerHTML = "";
     for (const m of msgs) { lastChatId = Math.max(lastChatId, m.id); const d = document.createElement("div"); d.className = "msg" + (m.mine ? " mine" : "");
       d.innerHTML = `<b>${esc(m.nickname)}</b>${esc(m.body)} <small>${stamp(m.created_at).slice(11)}</small>`; box.appendChild(d); }
@@ -833,35 +819,35 @@ async function loadChat(first) {
 }
 async function sendChat() { const inp = $("chatInput"), text = inp.value.trim(); if (!text) return; try { await rpc("send_chat", { p_kind: chatKind, p_body: text }); inp.value = ""; loadChat(false); } catch (e) { toast(errMsg(e)); } }
 
-// ===== settings =====
+// ═══════ Profile / Settings ═══════
 function renderMe() {
   const p = S.profile;
-  body("me").innerHTML = `<div class="card"><span class="avatar" style="background-image:url(${avatarOf(p.nickname)});width:64px;height:64px"></span><div class="info">
-      <b style="font-size:18px">${esc(p.nickname)}</b> <span class="lvbadge" style="height:24px;font-size:14px">${p.level}</span><br>${p.tribe_name ? "⚔ " + esc(p.tribe_name) + "<br>" : ""}
+  body("me").innerHTML = `<div class="card"><span class="avatar" style="background-image:url(${avatarOf(p.nickname)});width:66px;height:66px"></span><div class="info">
+      <b style="font-size:18px">${esc(p.nickname)}</b> <span class="lvbadge" style="height:26px;font-size:15px">${p.level}</span><br>${p.tribe_name ? "⚔ " + esc(p.tribe_name) + "<br>" : ""}
       الخبرة ${fmt(p.exp)}/${fmt(p.next_level_exp)}</div></div>
-    <div class="card col" style="line-height:2">
+    <div class="card col" style="line-height:2.2">
       <div class="row"><span>💰 الذهب</span><b class="num gold-txt" style="text-align:left">${fmt(p.gold)}</b></div>
-      <div class="row"><span>⚪ اللؤلؤ</span><b class="num" style="text-align:left">${fmt(p.pearls)}</b></div>
+      <div class="row"><span>💎 اللؤلؤ</span><b class="num" style="text-align:left">${fmt(p.pearls)}</b></div>
       <div class="row"><span>🐟 إجمالي الصيد</span><b style="text-align:left">${fmt(p.total_catch)}</b></div>
       <div class="row"><span>🐠 الهوامير</span><b style="text-align:left">${fmt(p.hamours)}</b></div>
       <div class="row"><span>⚔️ القوة / الدفاع</span><b style="text-align:left">${fmt(p.power)} / ${fmt(p.defense)}</b></div>
       <div class="row"><span>🏆 نقاط الحلبة</span><b style="text-align:left">${fmt(p.arena_points)}</b></div>
       <div class="row"><span>⛵ السفن</span><b style="text-align:left">${S.owned_ships.length}/${CAT.ships.length}</b></div></div>
-    <div class="row"><button class="btn cyan" onclick="story()">قصة جزيرة شابك</button><button class="btn red" onclick="logout()">تسجيل الخروج</button></div>
-    <p class="muted" style="margin-top:12px;text-align:center">هامور شابك الجديد · الصور والنصوص من لعبة Ocean Age Pro الأصلية (Mozat)</p>`;
+    <div class="row"><button class="btn cyan" onclick="story()">قصة جزيرة شابك 📖</button><button class="btn red" onclick="logout()">تسجيل الخروج</button></div>
+    <p class="muted" style="margin-top:14px;text-align:center">هامور شابك الجديد · الصور والنصوص من لعبة Ocean Age Pro الأصلية (Mozat)</p>`;
 }
 
-// ===== original story =====
+// ═══════ Story ═══════
 const STORY = [
-  ["npc2.png", "<h3>جزيرة شابك</h3>أنت وقبيلتك تعيشون حالياً في جزيرة شابك، وتعتمدون في حياتكم على صيد الأسماك من البحر، ويعيش سكان جزيرة شابك في سلام وأمان مع بعضهم البعض."],
-  ["npc2.png", "<h3>الهجوم</h3>ذات يوم، قامت القبيلة السرية والوحش بمهاجمة قبيلتك ودمرت كل الأبنية والسفن في الجزيرة، لذلك عاش السكان حياة مريرة."],
-  ["npc_1.png", "<h3>أيها القبطان</h3>والآن لدينا سفينة صغيرة، ويمكننا الحصول على المزيد من السفن عند تقدمنا لمستويات أعلى في اللعبة.<br><br><b>لبدء الصيد أضغط على السفينة.</b>"]
+  ["npc2.png", "<h3>جزيرة شابك 🏝️</h3>أنت وقبيلتك تعيشون حالياً في جزيرة شابك، وتعتمدون في حياتكم على صيد الأسماك من البحر، ويعيش سكان جزيرة شابك في سلام وأمان مع بعضهم البعض."],
+  ["npc2.png", "<h3>الهجوم ⚔️</h3>ذات يوم، قامت القبيلة السرية والوحش بمهاجمة قبيلتك ودمرت كل الأبنية والسفن في الجزيرة، لذلك عاش السكان حياة مريرة."],
+  ["npc_1.png", "<h3>أيها القبطان ⚓</h3>والآن لدينا سفينة صغيرة، ويمكننا الحصول على المزيد من السفن عند تقدمنا لمستويات أعلى في اللعبة.<br><br><b>لبدء الصيد اضغط على السفينة.</b>"]
 ];
 function story(i = 0) {
   if (i >= STORY.length) { setFlag("story"); closeModal(); return; }
   const [npc, html] = STORY[i];
   $("modalNpc").src = "assets/" + npc;
-  $("modalTxt").innerHTML = html + `<div style="margin-top:10px"><button class="btn" onclick="story(${i + 1})">${i + 1 < STORY.length ? "التالي" : "هيا نصطاد!"}</button></div>`;
+  $("modalTxt").innerHTML = html + `<div style="margin-top:12px"><button class="btn" onclick="story(${i + 1})">${i + 1 < STORY.length ? "التالي ←" : "هيا نصطاد! 🎣"}</button></div>`;
   $("modal").classList.remove("hidden");
   if (i + 1 >= STORY.length) setFlag("story");
 }
