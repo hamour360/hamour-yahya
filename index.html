@@ -63,10 +63,25 @@ input,select{font-family:inherit}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 
 /* Ship floating on water */
-#bShip{left:52%;top:52%;width:28%;z-index:5;animation:shipBob 3s ease-in-out infinite}
+#bShip{left:52%;top:52%;width:28%;z-index:5;animation:shipBob 3s ease-in-out infinite;transition:left 1.5s ease-in-out,top 1.5s ease-in-out}
 #bShip:active{transform:scale(.93)}
 @keyframes shipBob{0%,100%{margin-top:0}50%{margin-top:6px}}
 #bShip .tag{bottom:-14px}
+/* Ship sailing state - moves to fishing position */
+.fishing #bShip{left:68%;top:44%}
+.fishing #bShip::after{content:"";position:absolute;bottom:-8px;left:20%;right:20%;height:6px;
+  background:rgba(255,255,255,.2);border-radius:50%;animation:wake 1.5s ease-in-out infinite}
+@keyframes wake{0%,100%{transform:scaleX(1);opacity:.3}50%{transform:scaleX(1.5);opacity:.1}}
+/* Fish splash effect */
+.fishsplash{position:absolute;z-index:6;pointer-events:none;font-size:20px;animation:fishJump 1.2s ease-out forwards;opacity:0}
+@keyframes fishJump{0%{opacity:1;transform:translateY(0) scale(.5)}40%{opacity:1;transform:translateY(-30px) scale(1.2)}100%{opacity:0;transform:translateY(-50px) scale(.6)}}
+/* Water ripple when fishing */
+.fishing #water::before{content:"";position:absolute;top:30%;left:70%;width:40px;height:20px;border:2px solid rgba(255,255,255,.15);
+  border-radius:50%;animation:ripple 2s ease-out infinite}
+@keyframes ripple{0%{transform:scale(.5);opacity:.6}100%{transform:scale(2.5);opacity:0}}
+/* Seagull flying */
+.seagull{position:absolute;z-index:3;width:24px;pointer-events:none;animation:gullFly 20s linear infinite;opacity:.7}
+@keyframes gullFly{0%{left:-5%;top:12%}100%{left:105%;top:8%}}
 
 /* Buildings on land */
 #bWarehouse{left:38%;top:68%;width:34%;z-index:5}
@@ -287,6 +302,33 @@ input,select{font-family:inherit}
 .ribbon.flat{margin-bottom:12px}
 .crewimg{image-rendering:pixelated}
 
+/* Lucky Wheel */
+.wheel-wrap{position:relative;width:260px;height:260px;margin:0 auto 10px}
+.wheel-bg{width:100%;height:100%;border-radius:50%;background:conic-gradient(
+  #c03030 0deg 45deg,#2a6ac0 45deg 90deg,#5fc24a 90deg 135deg,#e8b830 135deg 180deg,
+  #c03030 180deg 225deg,#2a6ac0 225deg 270deg,#5fc24a 270deg 315deg,#e8b830 315deg 360deg);
+  border:6px solid var(--gold);box-shadow:0 0 20px rgba(255,211,77,.3);transition:transform 4s cubic-bezier(.17,.67,.12,.99)}
+.wheel-pointer{position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:0;height:0;
+  border-left:14px solid transparent;border-right:14px solid transparent;border-top:30px solid var(--gold);
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));z-index:2}
+.wheel-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:50px;height:50px;
+  border-radius:50%;background:linear-gradient(var(--gold),var(--gold2));border:4px solid #fff;
+  font-family:"Lalezar";font-size:14px;color:var(--wood3);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);z-index:2}
+.wheel-label{position:absolute;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);
+  width:60px;text-align:center;transform-origin:center}
+
+/* Fish collection grid */
+.fishgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.fishcard{background:rgba(74,44,16,.5);border:2px solid rgba(180,130,60,.2);border-radius:10px;
+  text-align:center;padding:6px 2px;min-height:90px;position:relative}
+.fishcard.found{border-color:var(--green);background:rgba(95,194,74,.12)}
+.fishcard.rare{border-color:rgba(138,79,214,.5)}
+.fishcard img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.fishcard.locked img{filter:grayscale(1) brightness(.4)}
+.fishcard .fn{font-size:10px;font-weight:800;margin-top:2px}
+.fishcard .fq{font-size:9px;color:rgba(255,255,255,.4)}
+
 .chatbox{height:48vh;overflow-y:auto;background:rgba(0,0,0,.3);border:2px solid rgba(180,130,60,.2);
   border-radius:var(--radius);padding:6px;font-size:13px}
 .msg{margin:4px 0;padding:6px 10px;border-radius:12px;background:rgba(74,44,16,.4);max-width:85%;
@@ -370,6 +412,8 @@ input,select{font-family:inherit}
     <div class="tree t1"><img src="assets/tree_1.png"></div>
     <div class="tree t2"><img src="assets/tree_1.png"></div>
     <div class="tree t3"><img src="assets/tree_1.png"></div>
+    <img class="seagull" src="assets/seagull_1.png">
+    <div id="fishSplashes"></div>
   </div>
 
   <!-- TOP BAR -->
@@ -401,6 +445,8 @@ input,select{font-family:inherit}
   <div id="gearMenu" class="hidden">
     <button onclick="openPanel('daily','login')"><img src="assets/gift.png">تسجيل الدخول اليومي</button>
     <button onclick="openPanel('warehouse','fish')"><img src="assets/getfish_1.png">أسعار السمك</button>
+    <button onclick="openPanel('warehouse','collection')"><img src="assets/fish_icon.png">مجموعة الأسماك</button>
+    <button onclick="openPanel('daily','wheel')"><img src="assets/npc_wheel.png">عجلة الحظ</button>
     <button onclick="toggleGear();story()"><img src="assets/avatar_2.png">قصة جزيرة شابك</button>
     <button onclick="openPanel('me')"><img src="assets/system.png">الإعدادات</button>
   </div>
@@ -432,9 +478,9 @@ const TAB={};
 
 const PANELS={
   fish:{title:"رحلة صيد ⛵"},
-  warehouse:{title:"مخزن السمك 🐟",tabs:[["store","المخزن"],["fish","أسعار السمك"]]},
+  warehouse:{title:"مخزن السمك 🐟",tabs:[["store","المخزن"],["fish","الأسعار"],["collection","المجموعة"]]},
   shop:{title:"المتجر 🏪",tabs:[["ships","سفن"],["crew","طواقم"],["shield","حماية"],["mine","سفني"]]},
-  daily:{title:"المهام اليومية ⭐",tabs:[["missions","المهام"],["login","تسجيل الدخول"]]},
+  daily:{title:"المهام اليومية ⭐",tabs:[["missions","المهام"],["login","الدخول"],["wheel","العجلة"]]},
   events:{title:"الفعاليات 🏆",tabs:[["monster","وحش العالم"],["arena","الحلبة"],["rank","الترتيب"]]},
   tribe:{title:"القبائل ⚔️"},
   war:{title:"الحرب ⚔️",tabs:[["attacked","الهجمات"],["mine","هجماتي"],["targets","هجوم"]]},
@@ -443,6 +489,9 @@ const PANELS={
   me:{title:"الملف الشخصي 👤"}
 };
 const PET_NAMES={1:"تنين الرعد ⚡",2:"تنين النار 🔥",4:"تنين الجليد ❄️"};
+const FISH_IMGS={};// map fish_id -> image, filled from catalog
+const FISH_EMOJIS=["🐟","🐠","🐡","🦈","🐙","🦑","🐳","🐬"];
+let splashTimer=null;
 
 const fmt=n=>Number(n||0).toLocaleString("en-US");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -517,9 +566,14 @@ function render(){
   badge("giftBadge",p.checkin_ready?"!":0);
   badge("navWar",S.attacked_recently||0);
   badge("whBadge",p.wh_used>=p.wh_cap?"ممتلئ":0);
-  // fishing state
-  if(fishingLeft()!==null&&fishingLeft()>0)document.getElementById("scene").classList.add("fishing");
-  else document.getElementById("scene").classList.remove("fishing");
+  // fishing state with ship movement animation
+  const isFishing=fishingLeft()!==null&&fishingLeft()>0;
+  const sc=document.getElementById("scene");
+  if(isFishing&&!sc.classList.contains("fishing")){
+    sc.classList.add("fishing");startFishSplash();
+  }else if(!isFishing&&sc.classList.contains("fishing")){
+    sc.classList.remove("fishing");stopFishSplash();
+  }
   onTick();
   const open=document.querySelector(".panel:not(.hidden)");
   if(open&&open.dataset.name!=="chat"&&!(open.dataset.name==="tribe"&&TAB.tribe==="chat"))renderPanel(open.dataset.name);
@@ -582,18 +636,28 @@ function renderFish(){
       <div class="sec">اختر مكان الصيد</div>`;
     for(const s of CAT.spots){
       const ok=p.ship_id>=s.min_ship,secs=Math.max(20,Math.round(s.minutes*60*(100-speed)/100));
-      const fishes=CAT.fish.filter(f=>f.spot===s.id).map(f=>`<span class="tag ${f.rare?"rare":""}">${esc(f.name_ar)}</span>`).join("");
-      h+=`<div class="card ${ok?"":"locked"}"><div class="icobox"><img src="assets/gofishing_3.png"></div><div class="info"><b>${esc(s.name_ar)}</b> · ⏱ ${dur(secs)} · ×${s.catch_mult}<br>${fishes}${ok?"":`<br>🔒 تحتاج سفينة ${s.min_ship}`}</div><button class="btn sm" ${ok?"":"disabled"} onclick="startFish(${s.id})">صيد ⛵</button></div>`;
+      const fishes=CAT.fish.filter(f=>f.spot===s.id).map(f=>`<span class="tag ${f.rare?"rare":""}"><img src="${fishImg(f.id)}" style="width:14px;height:14px;vertical-align:middle"> ${esc(f.name_ar)}</span>`).join("");
+      h+=`<div class="card ${ok?"":"locked"}"><div class="icobox" style="background:linear-gradient(135deg,rgba(14,110,168,.4),rgba(10,74,122,.4))"><img src="assets/gofishing_3.png"></div><div class="info"><b>${esc(s.name_ar)}</b><br><span style="color:var(--cyan)">⏱ ${dur(secs)}</span> · <span style="color:var(--gold)">×${s.catch_mult}</span><br>${fishes}${ok?"":`<br><span style="color:var(--red)">🔒 تحتاج سفينة ${s.min_ship}</span>`}</div><button class="btn ${ok?"":"gray"} sm" ${ok?"":"disabled"} onclick="startFish(${s.id})">صيد ⛵</button></div>`;
     }
   }
   body("fish").innerHTML=h;updateFishTimer();
 }
 function updateFishTimer(){const bar=$("fishProg");if(!bar||!S)return;const p=S.profile,left=fishingLeft();if(left===null)return;bar.style.width=Math.min(100,(1-left/(p.fishing_trip_secs||1))*100)+"%";$("fishLeft").textContent=left>0?dur(left):"عادت السفينة! 🎉";$("btnCollect").disabled=left>0}
-async function startFish(id){const hours=+($("autoHours")?$("autoHours").value:0);if(hours>0&&!confirm(`صيد تلقائي لمدة ${hours} ساعة مقابل ${hours} لؤلؤة؟`))return;await act("start_fishing",{p_spot:id,p_auto_hours:hours},()=>{closePanels();toast("انطلقت سفينتك ⛵")})}
+async function startFish(id){
+  const hours=+($("autoHours")?$("autoHours").value:0);
+  if(hours>0&&!confirm(`صيد تلقائي لمدة ${hours} ساعة مقابل ${hours} لؤلؤة؟`))return;
+  await act("start_fishing",{p_spot:id,p_auto_hours:hours},()=>{
+    closePanels();
+    // Ship sail animation - show toast with spot name
+    const sp=spot(id);
+    toast(`⛵ أبحرت السفينة إلى ${sp?sp.name_ar:"البحر"}!`);
+    startFishSplash();
+  });
+}
 async function cancelFish(){if(confirm("إيقاف الصيد؟"))await act("cancel_fishing")}
 async function collect(){
   await act("collect_fishing",{},r=>{
-    const list=r.fish.map(f=>`<span class="tag ${f.rare?"rare":""}">${esc(f.name)} ×${fmt(f.qty)}</span>`).join(" ")||"لا شيء";
+    const list=r.fish.map(f=>`<span class="tag ${f.rare?"rare":""}"><img src="${fishImg(f.id||0)}" style="width:16px;height:16px;vertical-align:middle"> ${esc(f.name)} ×${fmt(f.qty)}</span>`).join(" ")||"لا شيء";
     let extra=r.trips>1?`<br>رحلات: ${r.trips}`:"";
     if(r.hamours>0)extra+=`<br>🐟 صدت <b>${fmt(r.hamours)}</b> هامور!`;
     if(r.full)extra+=`<br>⚠️ المخزن ممتلئ!`;
@@ -602,6 +666,28 @@ async function collect(){
     if(!flag("sold"))extra+=`<br><br>هيا نبيع السمك قبل أن تنخفض أسعاره!`;
     modal(`<h3>صيد موفق! 🎣</h3>${esc(r.spot)} · <b>${fmt(r.count)}</b> سمكة:<br>${list}<br>قيمة: <b style="color:var(--gold)">${fmt(r.value)}</b> ذهب · خبرة +${fmt(r.exp)}${extra}`);
   });
+}
+
+// ═══════ Fish Splash Animation ═══════
+function startFishSplash(){
+  stopFishSplash();
+  splashTimer=setInterval(()=>{
+    const c=document.getElementById("fishSplashes");if(!c)return;
+    const sp=document.createElement("div");sp.className="fishsplash";
+    sp.textContent=FISH_EMOJIS[Math.floor(Math.random()*FISH_EMOJIS.length)];
+    sp.style.left=(60+Math.random()*30)+"%";sp.style.top=(35+Math.random()*20)+"%";
+    c.appendChild(sp);setTimeout(()=>sp.remove(),1300);
+  },2500);
+}
+function stopFishSplash(){clearInterval(splashTimer);splashTimer=null;
+  const c=document.getElementById("fishSplashes");if(c)c.innerHTML="";}
+
+// fish type image helper - maps fish to individual fish_type images
+function fishImg(fishId){
+  if(!CAT)return"assets/getfish_1.png";
+  const idx=CAT.fish.findIndex(f=>f.id===fishId);
+  const num=((idx>=0?idx:fishId-1)%8)+1;
+  return`assets/fish_type_${num}.png`;
 }
 
 // ═══════ Warehouse ═══════
@@ -618,14 +704,17 @@ function renderWarehouse(){
   if(TAB.warehouse==="fish"){
     body("warehouse").innerHTML=`<div class="grid3">${CAT.fish.map(f=>{
       const tr=f.price>f.price_prev?`<span class="up">▲</span>`:f.price<f.price_prev?`<span class="down">▼</span>`:"";
-      return`<div class="shopcard" style="min-height:100px"><img class="pic crewimg" src="assets/getfish_1.png" style="height:40px;width:40px"><div class="nm">${esc(f.name_ar)} ${f.rare?'<span class="tag rare">نادر</span>':""}</div><div class="price"><img src="assets/gold_3.png">${fmt(f.price)} ${tr}</div><div class="req">${esc(spot(f.spot).name_ar)}</div></div>`}).join("")}</div><p class="muted" style="text-align:center">الأسعار تتغير كل ساعة 📊</p>`;
+      return`<div class="shopcard" style="min-height:100px"><img class="pic" src="${fishImg(f.id)}" style="height:44px;width:44px"><div class="nm">${esc(f.name_ar)} ${f.rare?'<span class="tag rare">نادر</span>':""}</div><div class="price"><img src="assets/gold_3.png">${fmt(f.price)} ${tr}</div><div class="req">${esc(spot(f.spot).name_ar)}</div></div>`}).join("")}</div><p class="muted" style="text-align:center">الأسعار تتغير كل ساعة 📊</p>`;
     return;
+  }
+  if(TAB.warehouse==="collection"){
+    renderFishCollection();return;
   }
   let total=0;w.forEach(x=>total+=x.qty*x.price);
   body("warehouse").innerHTML=`<div class="num" style="text-align:center;font-size:19px;margin:4px 0 10px">السعة <span dir="ltr">${fmt(p.wh_used)}/${fmt(p.wh_cap)}</span></div>
     <div class="ribbon blue">المخزن lvl ${p.warehouse_lv}</div>
     <div class="bluepanel" style="padding-top:22px;min-height:180px">
-      ${w.length?w.map(x=>`<div class="rowc"><span class="av crewimg" style="background:rgba(0,0,0,.3) url(assets/getfish_1.png) center/28px no-repeat"></span><span class="nm">${esc(x.name)} ${x.rare?'<span class="tag rare">نادر</span>':""}<small>الكمية ${fmt(x.qty)} · السعر ${fmt(x.price)}</small></span><button class="btn sm" onclick="sell(${x.fish_id})">بيع ${fmt(x.qty*x.price)}</button></div>`).join("")
+      ${w.length?w.map(x=>`<div class="rowc"><span class="av" style="background:rgba(0,0,0,.3) url(${fishImg(x.fish_id)}) center/32px no-repeat"></span><span class="nm">${esc(x.name)} ${x.rare?'<span class="tag rare">نادر</span>':""}<small>الكمية ${fmt(x.qty)} · السعر ${fmt(x.price)} ${x.price>(x.prev_price||x.price)?'<span class="up">▲</span>':x.price<(x.prev_price||x.price)?'<span class="down">▼</span>':""}</small></span><button class="btn sm" onclick="sell(${x.fish_id})">بيع ${fmt(x.qty*x.price)}</button></div>`).join("")
       :`<p style="text-align:center;margin-top:50px;opacity:.4">لا يوجد سمك 🐟</p>`}
       ${w.length?`<button class="btn wide" style="margin-top:6px" onclick="sell(null)">بيع الكل · ${fmt(total)} ذهب 💰</button>`:""}
     </div><div style="height:10px"></div>${upgradeBox("warehouse")}`;
@@ -634,8 +723,21 @@ async function upgrade(kind){const p=S.profile,isWh=kind==="warehouse";if(!confi
 async function speedup(){await act("speedup_upgrade",{},r=>toast(`تمت الترقية! (${r.pearls} لؤلؤة) ✅`))}
 async function sell(fishId){
   if(!fishId&&!confirm("بيع كل الأسماك؟"))return;
-  await act("sell_fish",fishId?{p_fish:fishId}:{},r=>{toast(`${fmt(r.gold)} ذهب 💰`);
-    if(!flag("sold")){setFlag("sold");modal(`<h3>أحسنت! 🎉</h3>بعت أسماكك. اشترِ سفينة جديدة من المتجر!`)}});
+  await act("sell_fish",fishId?{p_fish:fishId}:{},r=>{
+    // Show gold animation in toast
+    toast(`💰 +${fmt(r.gold)} ذهب`);
+    if(!flag("sold")){setFlag("sold");modal(`<h3>أحسنت! 🎉</h3>بعت أسماكك بـ <b style="color:var(--gold)">${fmt(r.gold)}</b> ذهب!<br>اشترِ سفينة جديدة من المتجر!`)}
+    // Gold fly animation effect
+    spawnGoldFly();
+  });
+}
+function spawnGoldFly(){
+  for(let i=0;i<5;i++){
+    const g=document.createElement("div");
+    g.style.cssText=`position:fixed;z-index:99;font-size:18px;pointer-events:none;left:${30+Math.random()*40}%;top:${60+Math.random()*20}%;animation:goldFly 1s ease-out forwards`;
+    g.textContent="💰";document.body.appendChild(g);setTimeout(()=>g.remove(),1100);
+  }
+  if(!document.querySelector("style[data-gfly]")){const s=document.createElement("style");s.dataset.gfly="1";s.textContent="@keyframes goldFly{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-80px) scale(.5)}}";document.head.appendChild(s)}
 }
 
 // ═══════ Shop ═══════
@@ -663,7 +765,18 @@ function renderShop(){
       <div class="grid3">${[[1,1],[4,3],[8,5]].map(([h,c])=>`<div><div class="shopcard"><img class="pic" src="assets/defend_1.png"><div class="nm">${h} ${h===1?"ساعة":"ساعات"}</div><div class="price"><img src="assets/pearl_1.png">${c}</div></div><button class="shopbtn" onclick="buyShield(${h})">شراء 🛡️</button></div>`).join("")}</div>`;
   }
 }
-function shipInfo(id){const s=ship(id);modal(`<h3>${esc(s.name_ar)} ⛵</h3>سعة: ${s.capacity}<br>سرعة: +${s.speed_pct}%<br>حظ: +${s.luck}<br>المستوى: ${s.min_level}<br>مبنى السفن: ${s.req_yard}<br>السعر: ${fmt(s.price)} ذهب`)}
+function shipInfo(id){const s=ship(id);
+  const owned=S.owned_ships.includes(s.id);
+  modal(`<h3>${esc(s.name_ar)} ⛵</h3>
+    <div style="text-align:center;margin:6px 0"><img src="assets/${s.image}" style="height:70px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:13px">
+    <span>📦 سعة:</span><b>${s.capacity}</b>
+    <span>⚡ سرعة:</span><b>+${s.speed_pct}%</b>
+    <span>🍀 حظ:</span><b>+${s.luck}</b>
+    <span>⭐ المستوى:</span><b>${s.min_level}</b>
+    <span>⚓ مبنى السفن:</span><b>${s.req_yard}</b>
+    <span>💰 السعر:</span><b style="color:var(--gold)">${fmt(s.price)}</b>
+    </div>${owned?'<div style="color:var(--green);text-align:center;margin-top:6px;font-weight:800">✔ تمتلكها</div>':""}`,"npc_1.png")}
 async function buyShip(id){const s=ship(id);if(!confirm(`شراء ${s.name_ar}؟\n${fmt(s.price)} ذهب`))return;await act("buy_ship",{p_ship:id},()=>modal(`<h3>مبروك! 🎉</h3>اشتريت <b>${esc(s.name_ar)}</b>!`))}
 async function useShip(id){await act("set_ship",{p_ship:id},()=>toast("تم ⛵"))}
 async function hireCrew(id){await act("hire_crew",{p_crew:id},r=>toast(`انضم ${r.crew} 👤`))}
@@ -673,6 +786,7 @@ async function buyShield(h){if(confirm(`درع ${h} ساعة؟`))await act("buy_
 // ═══════ Daily ═══════
 async function renderDaily(){
   const p=S.profile;
+  if(TAB.daily==="wheel"){renderWheel();return}
   if(TAB.daily==="login"){
     const today=p.checkin_ready?(p.checkin_streak%7)+1:p.checkin_streak;
     const gold=d=>fmt(150*d*(1+Math.floor(p.level/3)));
@@ -730,30 +844,43 @@ async function renderEvents(){
     $("rankList").innerHTML=podium(list,r=>fmt(r.v),icon)+rankRows(list,r=>fmt(r.v),icon,p.nickname);
   }catch(e){$("rankList").textContent=errMsg(e)}
 }
-async function hitMonster(){await act("attack_monster",{},r=>{if(r.killed)modal(`<h3>قُتل ${esc(r.monster)}! 🎉</h3>ضربة ${fmt(r.dmg)}${r.reward?`<br>ترتيبك ${r.reward.rank}: ${fmt(r.reward.gold)} ذهب + ${r.reward.pearls} لؤلؤة`:""}`);else toast(`⚔️ ${fmt(r.dmg)} ضرر`)})}
+async function hitMonster(){
+  // Show attack animation
+  const img=document.querySelector("#eventsBody .card img[src*=monster]");
+  if(img)img.style.animation="none",requestAnimationFrame(()=>img.style.animation="shipBob 3s ease-in-out infinite, monsterHit .3s ease-out");
+  await act("attack_monster",{},r=>{if(r.killed)modal(`<h3>قُتل ${esc(r.monster)}! 🎉</h3>ضربة ${fmt(r.dmg)}${r.reward?`<br>ترتيبك ${r.reward.rank}: ${fmt(r.reward.gold)} ذهب + ${r.reward.pearls} لؤلؤة`:""}`);else toast(`🚀 ${fmt(r.dmg)} ضرر · أطلقت صاروخاً!`)})}
+// Monster hit animation
+if(!document.querySelector("style[data-mhit]")){const s=document.createElement("style");s.dataset.mhit="1";s.textContent="@keyframes monsterHit{0%{filter:brightness(2) drop-shadow(0 0 10px #ff0)}50%{transform:translateX(-5px)}100%{}}";document.head.appendChild(s)}
 
 // ═══════ Pet & Arena ═══════
 function renderArenaTab(el){
   const p=S.profile;
   if(p.pet_stage!==2){el.innerHTML=`<div class="card col" style="text-align:center"><img src="assets/pet_egg.png" style="width:70px;margin:0 auto"><b>تحتاج تنيناً</b><button class="btn" onclick="openPanel('pet')">التنين 🐉</button></div>`;return}
+  const dImgA={1:"dragon_thunder_big.png",2:"dragon_fire_big.png",4:"dragon_ice_big.png"};
   el.innerHTML=`<div class="ribbon flat">حلبة التنانين 🐉</div><div class="card col" style="text-align:center">
-     <div class="petSprite" style="background-image:url(assets/pet_${p.pet_type}.png);margin:0 auto"></div>
+     <img src="assets/${dImgA[p.pet_type]||"dragon_fire_big.png"}" style="height:80px;object-fit:contain;margin:0 auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4));animation:shipBob 2s ease-in-out infinite">
      <b>${PET_NAMES[p.pet_type]} – lvl ${p.pet_level}</b><div class="muted">قوة ${fmt(p.pet_power)}</div>
      <div class="row" style="margin:6px 0"><div class="score" style="justify-content:center"><img src="assets/attack.png">${fmt(p.arena_points)}</div><div class="muted">معارك ${p.arena_left}/5</div></div>
      <button class="btn red" ${p.arena_left?"":"disabled"} onclick="arena()">قتال ⚔️</button></div>`;
 }
 function renderPet(){
   const p=S.profile;let h="";
+  const DRAGON_IMGS={1:"dragon_thunder_big.png",2:"dragon_fire_big.png",4:"dragon_ice_big.png"};
+  const DRAGON_SMALL={1:"dragon_fire_1.png",2:"dragon_fire_2.png",4:"dragon_ice_1.png"};
   if(p.pet_stage===0){
     h=`<div class="card col" style="text-align:center"><img src="assets/pet_egg.png" style="width:90px;margin:0 auto;filter:drop-shadow(0 5px 10px rgba(0,0,0,.4))"><b>بيضة التنين 🥚</b><p>لقد حصلنا على بيضة من المحيط!</p>
-      <button class="btn" onclick="getEgg()">${p.level>=3?"احصل عليها مجاناً 🐉":"مجانية في المستوى 3"}</button></div>`;
+      <button class="btn" onclick="getEgg()">${p.level>=3?"احصل عليها مجاناً 🐉":"مجانية في المستوى 3"}</button></div>
+      <div class="sec">أنواع التنانين</div>
+      <div class="grid3">${[[1,"الرعد ⚡","dragon_thunder_big.png"],[2,"النار 🔥","dragon_fire_big.png"],[4,"الجليد ❄️","dragon_ice_big.png"]].map(([id,name,img])=>
+        `<div class="shopcard"><img class="pic" src="assets/${img}" style="height:60px"><div class="nm">${name}</div></div>`).join("")}</div>`;
   }else if(p.pet_stage===1){
     h=`<div class="card col" style="text-align:center"><img src="assets/pet_egg.png" style="width:90px;margin:0 auto;animation:shipBob 1s ease-in-out infinite"><b>البيضة تفقس... 🥚</b><div class="num" style="font-size:28px;color:var(--gold)" data-count="${p.egg_until}" data-done="فقست! 🐉"></div></div>`;
   }else{
     const pct=Math.min(100,p.pet_exp/p.pet_need*100);
     const fishOpts=S.warehouse.map(w=>`<option value="${w.fish_id}">${esc(w.name)} (${fmt(w.qty)})</option>`).join("");
+    const dImg=DRAGON_IMGS[p.pet_type]||"dragon_fire_big.png";
     h=`<div style="text-align:center;background:linear-gradient(135deg,rgba(60,30,120,.35),rgba(30,15,80,.4));border-radius:14px;padding:14px;margin-bottom:10px;border:1px solid rgba(138,79,214,.25)">
-        <div class="petSprite" style="background-image:url(assets/pet_${p.pet_type}.png);margin:0 auto"></div>
+        <img src="assets/${dImg}" style="height:100px;object-fit:contain;filter:drop-shadow(0 5px 10px rgba(0,0,0,.4));animation:shipBob 3s ease-in-out infinite;margin:0 auto;display:block">
         <div class="num" style="font-size:22px">${PET_NAMES[p.pet_type]}</div>
         <div class="row" style="max-width:280px;margin:6px auto"><span class="lvl" style="flex:none">lvl ${p.pet_level}</span><div class="bar ex" style="flex:1"><i style="width:${pct}%"></i><span>${fmt(p.pet_exp)}/${fmt(p.pet_need)}</span></div></div>
         <div class="row" style="margin-top:10px"><button class="btn red sm" onclick="openPanel('events','arena')">الحلبة ⚔️</button><button class="btn cyan sm" onclick="$('feedBox').scrollIntoView({behavior:'smooth'})">تدريب 🍖</button></div></div>
@@ -775,7 +902,8 @@ async function renderWar(){
       ${p.shipyard_lv<3?`<div class="card">🔒 مبنى السفن lvl 3</div>`:""}<div id="targets"><div class="muted" style="text-align:center;padding:30px">جاري البحث...</div></div>`;
     try{
       const ts=await rpc("attack_targets");
-      $("targets").innerHTML=ts.length?ts.map(x=>`<div class="rowc" style="${x.shielded?"opacity:.4":""}"><span class="av" style="background-image:url(${avatarOf(x.nickname)})"></span><span class="nm">${esc(x.nickname)}<small>lvl ${x.level} · دفاع ${fmt(x.defense)} ${x.shielded?"🛡️":""}</small></span><button class="btn red sm" ${x.shielded||p.shipyard_lv<3||!p.attacks_left?"disabled":""} onclick="attackPlayer('${jsq(x.nickname)}')">هجوم ⚔️</button></div>`).join("")
+      $("targets").innerHTML=ts.length?ts.map(x=>`<div class="rowc" style="${x.shielded?"opacity:.4":""}"><span class="av" style="background-image:url(${avatarOf(x.nickname)})"></span><span class="nm">${esc(x.nickname)}<small>lvl ${x.level} · ⚔ ${fmt(x.power||0)} · 🛡 ${fmt(x.defense)} ${x.shielded?"🛡️":""}</small></span>
+        <div style="display:flex;gap:4px;flex:none"><button class="btn sm" ${x.shielded||p.shipyard_lv<3||!p.attacks_left?"disabled":""} onclick="attackPlayer('${jsq(x.nickname)}')">هجوم ⚔️</button></div></div>`).join("")
         :`<p class="muted" style="text-align:center">لا أهداف حالياً</p>`;
     }catch(e){$("targets").textContent=errMsg(e)}
     return;
@@ -849,22 +977,95 @@ async function loadChat(first){
 }
 async function sendChat(){const inp=$("chatInput"),text=inp.value.trim();if(!text)return;try{await rpc("send_chat",{p_kind:chatKind,p_body:text});inp.value="";loadChat(false)}catch(e){toast(errMsg(e))}}
 
+// ═══════ Fish Collection (Unity ExploredFish) ═══════
+async function renderFishCollection(){
+  body("warehouse").innerHTML='<div class="muted" style="text-align:center;padding:30px">جاري التحميل...</div>';
+  try{
+    // Use catalog fish list + warehouse data to show explored fish
+    const explored=new Set((S.warehouse||[]).map(w=>w.fish_id));
+    // Also check if get_explored_fish RPC exists
+    let allExplored=explored;
+    try{const ef=await rpc("get_explored_fish");if(ef&&ef.length)ef.forEach(id=>allExplored.add(id))}catch(e){}
+    const total=CAT.fish.length,found=CAT.fish.filter(f=>allExplored.has(f.id)).length;
+    body("warehouse").innerHTML=`<div class="ribbon flat">مجموعة الأسماك 🐟</div>
+      <div class="card col" style="text-align:center"><b>اكتشفت ${found} من ${total} نوع</b>
+        <div class="bar ex"><i style="width:${found/total*100}%"></i><span>${found}/${total}</span></div></div>
+      <div class="fishgrid">${CAT.fish.map(f=>{
+        const has=allExplored.has(f.id);
+        return`<div class="fishcard ${has?"found":""} ${f.rare?"rare":""}">
+          <img src="${fishImg(f.id)}" ${has?"":"class=\"locked\""}>
+          <div class="fn">${has?esc(f.name_ar):"???"}</div>
+          <div class="fq">${has?(f.rare?"نادر":"عادي"):"غير مكتشف"}</div></div>`}).join("")}</div>`;
+  }catch(e){body("warehouse").textContent=errMsg(e)}
+}
+
+// ═══════ Lucky Wheel (Unity PickerWheel) ═══════
+let wheelSpinning=false;
+function renderWheel(){
+  const rewards=["500 ذهب","1 لؤلؤة","200 ذهب","خبرة ×2","1000 ذهب","2 لؤلؤة","300 ذهب","درع 1س"];
+  const colors=["#c03030","#2a6ac0","#5fc24a","#e8b830","#c03030","#2a6ac0","#5fc24a","#e8b830"];
+  body("daily").innerHTML=`<div class="ribbon flat">عجلة الحظ 🎰</div>
+    <div class="wheel-wrap">
+      <div class="wheel-pointer"></div>
+      <div class="wheel-bg" id="wheelDisc">
+        ${rewards.map((r,i)=>{
+          const angle=i*45+22.5;
+          const rad=angle*Math.PI/180;
+          const x=50+Math.cos(rad)*36,y=50+Math.sin(rad)*36;
+          return`<div class="wheel-label" style="position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%) rotate(${angle}deg)">${r}</div>`;
+        }).join("")}
+      </div>
+      <div class="wheel-center" onclick="spinWheel()">دور!</div>
+    </div>
+    <div class="card col" style="text-align:center"><b>أدر العجلة للحصول على جائزة!</b>
+      <div class="muted">متاح مرة واحدة يومياً</div>
+      <div id="wheelResult"></div></div>`;
+}
+async function spinWheel(){
+  if(wheelSpinning)return;wheelSpinning=true;
+  const disc=$("wheelDisc");if(!disc){wheelSpinning=false;return}
+  // Random spin: 5-8 full rotations + random sector
+  const extra=Math.floor(Math.random()*360);
+  const totalDeg=1800+extra;
+  disc.style.transition="transform 4s cubic-bezier(.17,.67,.12,.99)";
+  disc.style.transform=`rotate(${totalDeg}deg)`;
+  // Try server-side wheel spin
+  try{
+    const r=await rpc("spin_wheel");
+    setTimeout(()=>{
+      wheelSpinning=false;
+      const res=$("wheelResult");if(res)res.innerHTML=`<div class="num" style="font-size:18px;color:var(--gold);margin-top:8px">🎉 ${esc(r.reward||"جائزة!")}</div>`;
+      refresh();
+    },4200);
+  }catch(e){
+    setTimeout(()=>{
+      wheelSpinning=false;
+      toast(errMsg(e));
+      disc.style.transition="none";disc.style.transform="rotate(0deg)";
+    },4200);
+  }
+}
+
 // ═══════ Profile ═══════
 function renderMe(){
   const p=S.profile;
+  const sh=ship(p.ship_id);
   body("me").innerHTML=`<div class="card"><span class="avatar" style="background-image:url(${avatarOf(p.nickname)});width:60px;height:60px"></span><div class="info">
       <b style="font-size:16px">${esc(p.nickname)}</b> <span class="lvl" style="height:24px;font-size:14px">${p.level}</span><br>${p.tribe_name?"⚔ "+esc(p.tribe_name)+"<br>":""}
-      خبرة ${fmt(p.exp)}/${fmt(p.next_level_exp)}</div></div>
+      <div class="bar ex" style="margin:4px 0 0"><i style="width:${Math.min(100,(p.exp-p.level_exp)/Math.max(1,p.next_level_exp-p.level_exp)*100)}%"></i><span>${fmt(p.exp)}/${fmt(p.next_level_exp)}</span></div></div></div>
+    <div class="card col"><div class="row" style="margin-bottom:4px"><img src="assets/${sh.image}" style="width:50px;height:auto;object-fit:contain"><div><b>${esc(sh.name_ar)}</b><br><span class="muted">سعة ${sh.capacity} · سرعة +${sh.speed_pct}%</span></div></div></div>
     <div class="card col" style="line-height:2">
-      <div class="row"><span>💰 الذهب</span><b class="num" style="text-align:left;color:var(--gold)">${fmt(p.gold)}</b></div>
-      <div class="row"><span>💎 اللؤلؤ</span><b style="text-align:left">${fmt(p.pearls)}</b></div>
+      <div class="row"><span><img src="assets/gold_3.png" style="width:18px;height:18px;vertical-align:middle"> الذهب</span><b class="num" style="text-align:left;color:var(--gold)">${fmt(p.gold)}</b></div>
+      <div class="row"><span><img src="assets/pearl_1.png" style="width:18px;height:18px;vertical-align:middle"> اللؤلؤ</span><b style="text-align:left">${fmt(p.pearls)}</b></div>
       <div class="row"><span>🐟 الصيد</span><b style="text-align:left">${fmt(p.total_catch)}</b></div>
       <div class="row"><span>🐠 هوامير</span><b style="text-align:left">${fmt(p.hamours)}</b></div>
-      <div class="row"><span>⚔️ قوة/دفاع</span><b style="text-align:left">${fmt(p.power)}/${fmt(p.defense)}</b></div>
+      <div class="row"><span>⚔️ القوة</span><b style="text-align:left">${fmt(p.power)}</b></div>
+      <div class="row"><span>🛡️ الدفاع</span><b style="text-align:left">${fmt(p.defense)}</b></div>
       <div class="row"><span>🏆 الحلبة</span><b style="text-align:left">${fmt(p.arena_points)}</b></div>
       <div class="row"><span>⛵ سفن</span><b style="text-align:left">${S.owned_ships.length}/${CAT.ships.length}</b></div></div>
-    <div class="row"><button class="btn cyan" onclick="story()">القصة 📖</button><button class="btn red" onclick="logout()">خروج</button></div>
-    <p class="muted" style="margin-top:12px;text-align:center">هامور شابك · Ocean Age Pro (Mozat)</p>`;
+    <div class="row"><button class="btn cyan" onclick="story()">القصة 📖</button><button class="btn wood" onclick="openPanel('warehouse','collection')">مجموعة الأسماك 🐟</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn red" onclick="logout()">خروج</button></div>
+    <p class="muted" style="margin-top:12px;text-align:center">هامور شابك · Crew and Ships (GreyKings)</p>`;
 }
 
 // ═══════ Story ═══════
